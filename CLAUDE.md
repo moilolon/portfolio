@@ -117,22 +117,16 @@ from `main`.
 - **Style is enforced by ESLint Stylistic** (`eslint.config.mjs`): 2-space indent, single
   quotes, semicolons, trailing commas on multiline, self-closing empty JSX. `npm run lint -- --fix`
   formats; Zed does it on save. `@/` is the import alias for `src/`.
-- **Git:** branches `<type>/<description>`, commits `type(scope): description` from `main`.
-  See `.claude/rules/git-workflow.md`.
+- **Git:** commits, branches and pull requests follow `.claude/rules/git-workflow.md`.
 - **Responsive and accessible by default:** every UI change works from mobile to desktop
   and in light/dark (system preference or the manual toggle), with semantic HTML and labelled controls.
 
 ## Git
 
+The full workflow (commits, branches and pull requests) is in `.claude/rules/git-workflow.md`.
+
 The full workflow is in `.claude/rules/git-workflow.md`; in short:
 
-- **Commits:** conventional, `type(scope): description`, imperative and lowercase, off `main`;
-  a body only when the why is not obvious. No `Co-Authored-By` or other attribution.
-- **Branches:** `<type>/<short-description>`, lowercase kebab-case, off `main`. Types:
-  `feature`, `bugfix`, `hotfix`, `refactor`, `docs`, `style`, `test`, `chore`.
-- **Pull requests:** title `type: Description`, squash-merged into `main` (GitHub appends
-  `(#N)`); body with what changed, why and how to test; assigned to `moilolon`; at least one
-  label; CI green. The labeler workflow puts both if missing (Dependabot's come assigned).
 - **`gh`:** always as `GH_TOKEN=$(gh auth token --user moilolon) gh …`, command by command. gh's
   active account is the work one, which must not act on this repo; do not switch it. `git`
   already uses `moilolon` through the `includeIf` of `C:/Developer/PERSONAL/`.
