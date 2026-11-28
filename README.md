@@ -33,6 +33,27 @@
 
 ---
 
+## 📦 What it includes
+
+| | Area | What is in it |
+|---|---|---|
+| 🧱 | `src/app/[locale]/` | The page for each language: layout, the composed sections, the 404 and the card of a shared link |
+| 🔌 | `src/app/api/` | `contact` (the form: validation, reCAPTCHA, Supabase, email) and `cron/contact` (the daily retry) |
+| 📄 | `src/app/cv/` | The CV as a PDF per language, prerendered at build time |
+| 🗺️ | `src/app/` | `sitemap.ts`, `robots.ts`, the favicon and the global styles |
+| 🧩 | `src/components/` | The sections, the navbar, the contact form and modal, the UI pieces and the icons |
+| 📝 | `src/content/` | The site's content as JSON, every text in English and Spanish |
+| 🌐 | `src/messages/`, `src/i18n/` | The interface texts and the next-intl setup; `src/proxy.ts` sends a URL without language to `/en` or `/es` |
+| 🛠️ | `src/lib/` | Typed adapters over the content, contact rules, the Supabase and Resend clients, reCAPTCHA, the CV layout and its unit tests |
+| 🗄️ | `supabase/migrations/` | The SQL of the `contact_messages` table |
+| 🖼️ | `public/`, `assets/` | The avatar and project images; the scripts that draw the README images |
+| ⏰ | `vercel.json` | The daily cron of the contact messages |
+| ✅ | `.github/` | Checks, labeler and Dependabot |
+
+Commands: `npm run dev`, `build`, `lint` and `test` (Node's test runner).
+
+---
+
 ## 🧭 How it works
 
 - **The content is data.** Every section reads JSON files written in both languages side
@@ -45,6 +66,22 @@
   that fail are retried daily.
 - **Published on Vercel** from `main`, with Analytics and Speed Insights. GitHub Actions
   runs lint, tests and build on every push.
+
+---
+
+## ⚙️ Configuration
+
+| Variable or requirement | Where | What it is for |
+|---|---|---|
+| Node.js 26 | `package.json` | The runtime for local work, CI and Vercel |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Browser | The public reCAPTCHA v3 site key |
+| `RECAPTCHA_SECRET_KEY` | Server | Verifies the reCAPTCHA token |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Server | Where the contact messages are saved |
+| `RESEND_API_KEY` | Server | Sends the notification email |
+| `NOTIFICATION_EMAIL` | Server | The address that receives the notifications |
+| `CRON_SECRET` | Server, Vercel only | Authorises the daily retry cron |
+
+The variables go in `.env.local`, which is not versioned.
 
 ---
 
