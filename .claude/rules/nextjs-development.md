@@ -11,7 +11,7 @@
 | How the CV looks, its section titles | `src/lib/cv/CvDocument.tsx`, the `cv` namespace of `src/messages/` |
 | How a section looks or behaves | `src/components/sections/<Section>.tsx` |
 | The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path there |
-| A new section | a component in `sections/` rendering `<section id="…">`, added to `src/app/page.tsx`, and a link in `Navbar.tsx` |
+| A new section | a component in `sections/` rendering `<section id="…">`, added to `src/app/[locale]/page.tsx`, and a link in `Navbar.tsx` |
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts` |
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
@@ -113,8 +113,8 @@ component, or it ships to the browser.
 - Validate input before any side effect; verify reCAPTCHA server-side with
   `RECAPTCHA_SECRET_KEY`. The key is v3: check `success`, the `action`
   (`RECAPTCHA_CONTACT_ACTION`) and the `score` (≥ 0.5).
-- Server secrets (`SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `RECAPTCHA_SECRET_KEY`,
-  `NOTIFICATION_EMAIL`) are read only here, never in a client component.
+- Server secrets (their names are in `file-management.md`) are read only here, never in a client
+  component.
 - Log the error server-side, return a generic message to the client.
 - Contact input is validated with `validateContact()` on both sides, and every visitor value is
   escaped before it goes into the HTML of an email (`src/lib/resend/contact.ts`).

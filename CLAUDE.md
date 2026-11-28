@@ -79,14 +79,8 @@ vercel.json                   # the daily cron of the contact messages
 assets/                       # drawing scripts (powershell -NoProfile -File assets/<script>): draw-images.ps1 → the README cover, the icon (also the project's icon in Orca) and the GitHub social preview (uploaded by hand in Settings); draw-logo.ps1 → public/projects/moilolon.png, this project's card, from the favicon
 ```
 
-Content is data, not markup: to add a job, project, technology, course or a paragraph of About me,
-edit the matching JSON in `src/content/` (typed by `src/types/`), not the section component. A new
-technology also needs its color (and icon) in `src/lib/constants/technologies.tsx`.
-
-Every text in `src/content/` is written in both languages, side by side:
-`"title": { "en": "…", "es": "…" }`. Interface texts (menu, headings, buttons, errors) are not
-content: they live in `src/messages/<locale>.json`. The same content feeds the generated CV, so the site is the source: there is no second wording
-of a job for the PDF, and no PDF to edit by hand.
+Content is data, not markup, and every text is written in both languages: where each kind of
+change goes is in `.claude/rules/nextjs-development.md` (*Where a change goes*).
 
 ## Commands
 
@@ -97,9 +91,8 @@ npm run lint    # eslint .: next/core-web-vitals + next/typescript + ESLint Styl
 npm test        # node --test: the unit tests of src/**/*.test.ts, no test framework
 ```
 
-Tests cover the pure logic only (`validateContact`, `localize`). A change is verified with
-`npm run lint`, `npm test`, `npm run build` and, for UI,
-by looking at it in the browser (`npm run dev`).
+What to check before calling a change done: `.claude/rules/nextjs-development.md` (*Tests* and
+*Before calling it done*).
 
 CI (`.github/workflows/checks.yml`, job `checks`) runs the lint, the tests and the build on every
 pull request and on `main`, with npm's downloads and Next.js's build cache (`.next/cache`) cached
@@ -110,10 +103,9 @@ from `main`.
 - **Secrets live in `.env.local`** (git-ignored) and must never be read, printed or committed.
   The variable names the code uses are listed in `.claude/rules/file-management.md`.
 - **Server-only secrets stay server-side.** Only `NEXT_PUBLIC_*` variables may be used in
-  client components; `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `RECAPTCHA_SECRET_KEY`,
-  `NOTIFICATION_EMAIL` and `CRON_SECRET` are read only in `src/app/api/` (and the `src/lib/` clients it imports).
-- **`'use client'` only where needed** (state, effects, event handlers, browser APIs).
-  Sections that just render constants stay server components.
+  client components; the server-only ones (their names are in `.claude/rules/file-management.md`)
+  are read only in `src/app/api/` (and the `src/lib/` clients it imports).
+- **`'use client'` only where needed**: see `.claude/rules/nextjs-development.md` (*Components*).
 - **Style is enforced by ESLint Stylistic** (`eslint.config.mjs`): 2-space indent, single
   quotes, semicolons, trailing commas on multiline, self-closing empty JSX. `npm run lint -- --fix`
   formats; Zed does it on save. `@/` is the import alias for `src/`.
