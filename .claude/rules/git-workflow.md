@@ -40,6 +40,21 @@ Examples: `feature(projects): add filtering by technology`,
   file says which one is installed without reading the lockfile.
 - Commit or push only when the user asks.
 
+## Versions
+
+- The version lives in `package.json` (and, where they exist, in `package-lock.json` and
+  `orca-plugin.json`). It is never changed by hand: the `moilolon-release` app writes it.
+- The pull request's title decides the version: `feature` bumps the minor, `bugfix` and `hotfix`
+  the patch, and a `!` after the type (`feature!: …`) the major. Any other type, and Dependabot's
+  pull requests, release nothing. A repo's first version is `0.1.0`.
+- When the pull request is opened, or its title changes, `.github/workflows/version.yml` gives it
+  the `major`, `minor` or `patch` label and its size label, and the app adds the commit
+  `chore: bump the version to X.Y.Z` to the branch: `git pull` before working on it again.
+- When it is merged, `.github/workflows/release.yml` tags the squash commit as `vX.Y.Z` and
+  publishes the release, with its notes grouped by label (`.github/release.yml`).
+- Those two workflows, their script (`.github/scripts/release.mjs`) and the common block of
+  `.github/labeler.yml` come from workbench's templates: they are changed there, not here.
+
 ## Pull requests
 
 - Dependabot (`.github/dependabot.yml`) opens its own: one a week with the minor and patch
