@@ -10,7 +10,8 @@ it. What is built is what `main` holds; this file is the plan for the rest.
 1. The rules of `.claude/rules/` hold for every phase (`CLAUDE.md`, *Knowledge base*).
 2. The site's content (`src/content/`) and the interface texts (`src/messages/`) are in English
    and Spanish.
-3. No secret enters the repo.
+3. Secrets live in `.env.local` and in Vercel, and are never read, printed or committed
+   (`CLAUDE.md`, *Critical conventions*).
 4. The contact form keeps its checks on the server (`CLAUDE.md`, *Stack*).
 5. Git as `.claude/rules/git-workflow.md` says.
 
@@ -20,8 +21,12 @@ A phase that finds one of these facts wrong, or a new one, corrects this list in
 
 - Vercel builds and serves `main`, and deploys a preview of every pull request.
 - The CV is generated at build time, one PDF per language.
-- Supabase, Resend and reCAPTCHA are services outside this repo: a phase that changes a table,
-  the email or the captcha has a part that is not a pull request (`.claude/rules/supabase.md`).
+- Supabase, Resend and reCAPTCHA are services outside this repo. A migration is a file of a pull
+  request, but applying it is the owner's call (`.claude/rules/supabase.md`); what is set in the
+  dashboards of Resend and reCAPTCHA is in no file here.
+- Vercel's previews carry the same keys as production for Supabase, Resend and reCAPTCHA (seen
+  with `vercel env ls` on 2026-11-30): a message sent from a preview writes a real row and sends
+  a real email. `CRON_SECRET` is in production only, so the daily retry never runs on a preview.
 
 ## 3. Shape
 
@@ -36,10 +41,12 @@ runs alone.
 The roles, what a phase is and what waits for the owner are in `.claude/rules/orchestration.md`.
 In this repo:
 
-- **Checks:** the job `checks`.
+- **Checks:** the job `checks`: the lint, the tests and the build, which is the type check and
+  writes the pages of each language and the CV.
 - **Proof:** the preview Vercel deploys for the pull request, opened in both languages and both
   themes by whoever built it; for the contact form, a real message sent from that preview with
-  the owner there.
+  the owner there, since it reaches the real table and the real inbox (section 2). Whether
+  reCAPTCHA accepts a preview's host is written nowhere here: the first such check answers it.
 - **Waits for the owner**, beyond the common rule: anything in Supabase, Resend, reCAPTCHA or
   Vercel's settings.
 
