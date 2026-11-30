@@ -14,6 +14,7 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 | Any component, section, page, API route or content change | `.claude/rules/nextjs-development.md` |
 | Supabase table, migration or query | `.claude/rules/supabase.md` |
 | Commits, branches, PRs | `.claude/rules/git-workflow.md` |
+| A request too large for one pull request | `docs/plan.md` (the build plan), `.claude/rules/orchestration.md` |
 | What to skip, what never to read | `.claude/rules/file-management.md` |
 | Where a fact belongs, keeping docs current | `.claude/rules/documentation.md` |
 | Editor setup (Zed), tasks | `.zed/README.md` |
