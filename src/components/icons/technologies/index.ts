@@ -15,6 +15,7 @@ export * from './JavaScriptIcon';
 export * from './JQueryIcon';
 export * from './JspIcon';
 export * from './NextIcon';
+export * from './OrcaIcon';
 export * from './NodeIcon';
 export * from './OracleIcon';
 export * from './PlSqlIcon';
