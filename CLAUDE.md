@@ -17,7 +17,6 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 | A request too large for one pull request | `docs/plan.md` (the build plan), `.claude/rules/orchestration.md` |
 | What to skip, what never to read | `.claude/rules/file-management.md` |
 | Where a fact belongs, keeping docs current | `.claude/rules/documentation.md` |
-| Editor setup (Zed), tasks | `.zed/README.md` |
 
 ## Stack
 
@@ -109,7 +108,7 @@ from `main`.
 - **`'use client'` only where needed**: see `.claude/rules/nextjs-development.md` (*Components*).
 - **Style is enforced by ESLint Stylistic** (`eslint.config.mjs`): 2-space indent, single
   quotes, semicolons, trailing commas on multiline, self-closing empty JSX. `npm run lint -- --fix`
-  formats; Zed does it on save. `@/` is the import alias for `src/`.
+  formats. `@/` is the import alias for `src/`.
 - **Git:** commits, branches and pull requests follow `.claude/rules/git-workflow.md`.
 - **Responsive and accessible by default:** every UI change works from mobile to desktop
   and in light/dark (system preference or the manual toggle), with semantic HTML and labelled controls.

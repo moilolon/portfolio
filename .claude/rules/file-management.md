@@ -5,7 +5,7 @@
 - `src/` — all application code and content.
 - `public/` — static assets.
 - `supabase/migrations/` — database schema.
-- `.claude/`, `CLAUDE.md`, `README.md`, `.zed/` — project docs and tooling.
+- `.claude/`, `CLAUDE.md`, `README.md` — project docs and tooling.
 
 ## Skip these (don't scan or read for code tasks)
 
