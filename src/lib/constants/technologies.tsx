@@ -32,6 +32,7 @@ import {
   PlSqlIcon,
   GithubActionsIcon,
   ClaudeCodeIcon,
+  OrcaIcon,
   ZedIcon,
 } from '@/components/icons/technologies';
 
@@ -76,6 +77,7 @@ const styles: Record<string, Pick<Technology, 'icon' | 'color'>> = {
   'Azure AI Foundry': { icon: <AzureAiIcon />, color: '#1171ED' },
   'Salesforce Commerce Cloud': { icon: <SalesforceIcon />, color: '#00A1E0' },
   'Claude Code': { icon: <ClaudeCodeIcon />, color: '#D97757' },
+  'Orca': { icon: <OrcaIcon />, color: 'var(--foreground)' },
 };
 
 // Every technology with its style, whatever its category

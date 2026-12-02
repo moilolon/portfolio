@@ -173,6 +173,10 @@
       {
         "name": "Claude Code",
         "usage": "daily"
+      },
+      {
+        "name": "Orca",
+        "usage": "daily"
       }
     ]
   }
