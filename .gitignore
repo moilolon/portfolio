@@ -30,13 +30,7 @@ npm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Zed - the project's own editor settings are versioned, the rest is personal
-.zed/*
-!.zed/settings.json
-!.zed/tasks.json
-!.zed/debug.json
-!.zed/README.md
-!.zed/gh-dash.yml
+# Editors
 .vscode/
 
 # Claude Code

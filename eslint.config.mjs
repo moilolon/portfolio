@@ -8,7 +8,7 @@ const eslintConfig = defineConfig([
   ...nextTypescript,
   // .github/scripts comes from workbench's templates as it is: its style is checked there.
   globalIgnores(['.next/**', 'node_modules/**', 'next-env.d.ts', 'supabase/.temp/**', '.github/scripts/**']),
-  // Formatting through ESLint: `npm run lint -- --fix`, and Zed fixes on save.
+  // Formatting through ESLint: `npm run lint -- --fix`.
   stylistic.configs.customize({
     indent: 2,
     quotes: 'single',
