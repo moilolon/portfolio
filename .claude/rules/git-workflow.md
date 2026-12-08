@@ -22,23 +22,11 @@ type(scope): description
 [optional body: the why, when not obvious]
 ```
 
-Types: `feature`, `bugfix`, `docs`, `style`, `refactor`, `test`, `chore`
+Types: `feature`, `bugfix`, `hotfix`, `docs`, `style`, `refactor`, `test`, `chore`
 (history also has `feat` / `fix`; prefer the list above).
 
 Examples: `feature(projects): add filtering by technology`,
 `bugfix(navbar): close the mobile menu after navigation`.
-
-- `npm run lint` and `npm test` must pass before committing.
-- Node is the same major everywhere, today 26 (LTS, with npm 11): `engines.node` in
-  `package.json` sets it for Vercel, `node-version` in `.github/workflows/` for CI, and the local
-  machine follows. Vercel only offers the even, long-term versions, so do not move to an odd one.
-  `@types/node` stays on that same major. A `package-lock.json` written by one npm
-  major can be rejected by `npm ci` on another, and then CI fails before the lint runs. When
-  the Node major changes, change the three places together.
-- `package.json` holds exact versions, without `^` or `~` (`.npmrc` sets `save-exact`, so
-  `npm install <package>` writes them that way): Dependabot is what moves a version, and the
-  file says which one is installed without reading the lockfile.
-- Commit or push only when the user asks.
 
 ## Versions
 
@@ -57,15 +45,30 @@ Examples: `feature(projects): add filtering by technology`,
 
 ## Pull requests
 
-- Dependabot (`.github/dependabot.yml`) opens its own: one a week with the minor and patch
-  updates of npm, one per major, and the GitHub Actions monthly. Merge them when CI is green; a
-  major deserves a look at its changelog first.
-
 - Title: `type: Description` (e.g. `feature: Add Vercel Analytics and Speed Insights for
   monitoring`), squash-merged into `main` — GitHub appends `(#N)`.
 - Description: what changed, why, how to test; screenshots for UI.
 - Assignee: `moilolon`, always. The labeler workflow assigns a pull request that has none when
   it is opened; Dependabot's come assigned from `dependabot.yml`.
+- CI (job `checks`) must be green before merging; what it runs and how it caches is in `CLAUDE.md`
+  (*Commands*).
+
+## This repo
+
+- `npm run lint` and `npm test` must pass before committing.
+- Node is the same major everywhere, today 26 (LTS, with npm 11): `engines.node` in
+  `package.json` sets it for Vercel, `node-version` in `.github/workflows/` for CI, and the local
+  machine follows. Vercel only offers the even, long-term versions, so do not move to an odd one.
+  `@types/node` stays on that same major. A `package-lock.json` written by one npm
+  major can be rejected by `npm ci` on another, and then CI fails before the lint runs. When
+  the Node major changes, change the three places together.
+- `package.json` holds exact versions, without `^` or `~` (`.npmrc` sets `save-exact`, so
+  `npm install <package>` writes them that way): Dependabot is what moves a version, and the
+  file says which one is installed without reading the lockfile.
+- Commit or push only when the user asks.
+- Dependabot (`.github/dependabot.yml`) opens its own pull requests: one a week with the minor and patch
+  updates of npm, one per major, and the GitHub Actions monthly. Merge them when CI is green; a
+  major deserves a look at its changelog first.
 - Every pull request carries at least one label. The `Label pull requests` workflow adds the
   ones that follow from the changed files (`.github/labeler.yml`), except on the pull
   requests of Dependabot, which labels its own. Check after opening: add by hand what the
@@ -73,6 +76,5 @@ Examples: `feature(projects): add filtering by technology`,
   whatever is missing. The labels of the repository
   are the list (`gh label list`); create one when none fits, and give it a rule in
   `labeler.yml` if it maps to a folder.
-- CI (job `checks`) must be green before merging; what it runs and how it caches is in `CLAUDE.md`
-  (*Commands*). The build runs with placeholder values for the service keys: a module that calls a
+- The build in CI runs with placeholder values for the service keys: a module that calls a
   service while it loads would break it.

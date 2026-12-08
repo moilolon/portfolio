@@ -65,7 +65,7 @@ Commands: `npm run dev`, `build`, `lint` and `test` (Node's test runner).
   limit. Each message is saved in Supabase and notified by email with Resend; the ones
   that fail are retried daily.
 - **Published on Vercel** from `main`, with Analytics and Speed Insights. GitHub Actions
-  runs lint, tests and build on every push.
+  runs lint, tests and build on every pull request and on every push to `main`.
 
 ---
 
