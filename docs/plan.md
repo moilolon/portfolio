@@ -60,7 +60,7 @@ thrown away; an answered spike moves to the second table with what follows from 
 
 | Id | Question | Before | If no |
 | --- | --- | --- | --- |
-| S1 | Does reCAPTCHA accept the host of a Vercel preview, so that a message sent from one passes the check of the contact route? | The first phase whose proof is a message sent from a preview | Not decided |
+| S1 | Does reCAPTCHA accept the host of a Vercel preview, so that a message sent from one passes the check of the contact route? | The first phase whose proof is a message sent from a preview | The form is not proven from a preview: its proof is a message sent from the live site right after the merge, with the owner |
 
 ### Answered
 
