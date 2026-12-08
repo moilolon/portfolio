@@ -61,8 +61,8 @@ Examples: `feature(projects): add filtering by technology`,
   updates of npm, one per major, and the GitHub Actions monthly. Merge them when CI is green; a
   major deserves a look at its changelog first.
 
-- Title: `type: Description` (e.g. `feat: Add Vercel Analytics and Speed Insights for monitoring`),
-  squash-merged into `main` — GitHub appends `(#N)`.
+- Title: `type: Description` (e.g. `feature: Add Vercel Analytics and Speed Insights for
+  monitoring`), squash-merged into `main` — GitHub appends `(#N)`.
 - Description: what changed, why, how to test; screenshots for UI.
 - Assignee: `moilolon`, always. The labeler workflow assigns a pull request that has none when
   it is opened; Dependabot's come assigned from `dependabot.yml`.

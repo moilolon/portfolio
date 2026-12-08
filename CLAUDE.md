@@ -117,8 +117,6 @@ from `main`.
 
 The full workflow (commits, branches and pull requests) is in `.claude/rules/git-workflow.md`.
 
-The full workflow is in `.claude/rules/git-workflow.md`; in short:
-
 - **`gh`:** always as `GH_TOKEN=$(gh auth token --user moilolon) gh …`, command by command. gh's
   active account is the work one, which must not act on this repo; do not switch it. `git`
   already uses `moilolon` through the `includeIf` of `C:/Developer/PERSONAL/`.
