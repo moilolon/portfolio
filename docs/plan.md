@@ -9,7 +9,7 @@ it. What is built is what `main` holds; this file is the plan for the rest.
 
 1. The rules of `.claude/rules/` hold for every phase (`CLAUDE.md`, *Knowledge base*).
 2. The site's content (`src/content/`) and the interface texts (`src/messages/`) are in English
-   and Spanish.
+   and Spanish (`.claude/rules/nextjs-development.md`, *Languages*).
 3. Secrets live in `.env.local` and in Vercel, and are never read, printed or committed
    (`CLAUDE.md`, *Critical conventions*).
 4. The contact form keeps its checks on the server (`CLAUDE.md`, *Stack*).
@@ -20,7 +20,8 @@ it. What is built is what `main` holds; this file is the plan for the rest.
 A phase that finds one of these facts wrong, or a new one, corrects this list in its pull request.
 
 - Vercel builds and serves `main`, and deploys a preview of every pull request.
-- The CV is generated at build time, one PDF per language.
+- The CV is generated at build time, one PDF per language (`.claude/rules/nextjs-development.md`,
+  *The CV*).
 - Supabase, Resend and reCAPTCHA are services outside this repo. A migration is a file of a pull
   request, but applying it is the owner's call (`.claude/rules/supabase.md`); what is set in the
   dashboards of Resend and reCAPTCHA is in no file here.
@@ -30,9 +31,8 @@ A phase that finds one of these facts wrong, or a new one, corrects this list in
 
 ## 3. Shape
 
-Where everything is: `CLAUDE.md`, *Architecture*. A phase that adds a section adds its component
-(`src/components/sections/`), its content (`src/content/`), its adapter (`src/lib/constants/`) and
-its texts in both files of `src/messages/`, and one line where the page composes its sections.
+Where everything is: `CLAUDE.md`, *Architecture*. What a phase that adds a section adds:
+`.claude/rules/nextjs-development.md` (*Where a change goes*).
 A phase that rewrites the layout, `globals.css` or the contact route says so in its **Files** and
 runs alone.
 
@@ -41,14 +41,13 @@ runs alone.
 The roles, what a phase is and what waits for the owner are in `.claude/rules/orchestration.md`.
 In this repo:
 
-- **Checks:** the job `checks`: the lint, the tests and the build, which is the type check and
-  writes the pages of each language and the CV.
+- **Checks:** the job `checks` (`CLAUDE.md`, *Commands*).
 - **Proof:** the preview Vercel deploys for the pull request, opened in both languages and both
   themes by whoever built it; for the contact form, a real message sent from that preview with
   the owner there, since it reaches the real table and the real inbox (section 2). Whether
   reCAPTCHA accepts a preview's host is written nowhere here: the first such check answers it.
-- **Waits for the owner**, beyond the common rule: anything in Supabase, Resend, reCAPTCHA or
-  Vercel's settings.
+- **Waits for the owner:** what the common rule says. Its "anything outside this repository" is
+  here Supabase, Resend, reCAPTCHA and Vercel's settings.
 
 ## 5. Spikes
 
