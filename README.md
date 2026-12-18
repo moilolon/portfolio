@@ -12,7 +12,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-<img src="assets/cover.png" alt="The name beside a page with the profile, the technology chips, the experience cards and the contact button" width="820">
+<img src="assets/cover.png" alt="The name beside a window with the top of the site in dark: the navigation bar, the photo, the name, the role, the links to email, resume, GitHub and LinkedIn, and the summary" width="820">
 
 </div>
 
@@ -33,7 +33,7 @@
 
 ---
 
-## 📸 A look
+## 🖼️ A look
 
 <div align="center">
 
