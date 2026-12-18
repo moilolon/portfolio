@@ -1,0 +1,14 @@
+{
+  "serve": {
+    "command": "npx next build --webpack && npx next start --port 3101",
+    "url": "http://localhost:3101"
+  },
+  "lang": "en",
+  "captures": [
+    { "name": "cover.png", "path": "/en", "width": 520, "height": 700, "scale": 2, "theme": "dark", "wait": { "selector": "#information", "ms": 3000 } },
+    { "name": "home-light.png", "path": "/en", "width": 1600, "height": 1000, "theme": "light", "wait": { "selector": "#information", "ms": 3000 } },
+    { "name": "home-dark.png", "path": "/en", "width": 1600, "height": 1000, "theme": "dark", "wait": { "selector": "#information", "ms": 3000 } },
+    { "name": "projects-light.png", "path": "/en", "width": 1600, "height": 1000, "theme": "light", "scrollTo": "#projects", "wait": { "selector": "#projects", "ms": 3000 } },
+    { "name": "projects-dark.png", "path": "/en", "width": 1600, "height": 1000, "theme": "dark", "scrollTo": "#projects", "wait": { "selector": "#projects", "ms": 3000 } }
+  ]
+}

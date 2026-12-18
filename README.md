@@ -12,7 +12,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-<img src="assets/cover.png" alt="The name beside a page with the profile, the technology chips, the experience cards and the contact button" width="820">
+<img src="assets/cover.png" alt="The name beside a window with the top of the site in dark: the navigation bar, the photo, the name, the role, the links to email, resume, GitHub and LinkedIn, and the summary" width="820">
 
 </div>
 
@@ -30,6 +30,24 @@
 | 💬 | **About me** | Who I am and how I work |
 | 📄 | **CV** | A PDF in English and Spanish, generated from the same content |
 | ✉️ | **Contact** | A form that sends me an email I can reply to |
+
+---
+
+## 🖼️ A look
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/home-dark.png">
+  <img src="assets/screenshots/home-light.png" alt="The top of the page: the navigation bar, the avatar, the name, the role and quick links to email, resume, GitHub and LinkedIn" width="820">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/projects-dark.png">
+  <img src="assets/screenshots/projects-light.png" alt="The Projects section: technology filter chips above cards for the Guess e-commerce stores, this portfolio, Flexia and the Inditex ticket generator" width="820">
+</picture>
+
+</div>
 
 ---
 
