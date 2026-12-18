@@ -33,6 +33,24 @@
 
 ---
 
+## 📸 A look
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/home-dark.png">
+  <img src="assets/screenshots/home-light.png" alt="The top of the page: the navigation bar, the avatar, the name, the role and quick links to email, resume, GitHub and LinkedIn" width="820">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/projects-dark.png">
+  <img src="assets/screenshots/projects-light.png" alt="The Projects section: technology filter chips above cards for the Guess e-commerce stores, this portfolio, Flexia and the Inditex ticket generator" width="820">
+</picture>
+
+</div>
+
+---
+
 ## 📦 What it includes
 
 | | Area | What is in it |

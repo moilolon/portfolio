@@ -1,6 +1,9 @@
 ﻿# Draws the README cover (assets/cover.png, 1600x1000), the icon (assets/icon.png, 256x256, which
 # Orca shows as the project's icon) and the GitHub social preview (assets/social-preview.png,
-# 1280x640, uploaded by hand in Settings), all dark and from shapes.
+# 1280x640, uploaded by hand in Settings), all dark. The icon is drawn from shapes; the cover holds a
+# real capture of the site (assets/screenshots/cover.png), made by node capture.js from workbench
+# (assets/screenshots.json says what it serves and each capture); redo the captures first when the
+# site changes, then run this script.
 # Run from the repository root: powershell -NoProfile -File assets/draw-images.ps1
 Add-Type -AssemblyName System.Drawing
 
@@ -182,26 +185,8 @@ $cover.Glyph = {
 
 $cover.Picture = {
   param($g)
-  # The page: who I am, the technology chips, the experience cards and the contact button,
-  # in the favicon's violet and turquoise.
-  $violet = Get-Color '#8B7BFF'
-  $turquoise = Get-Color '#37D6C4'
-  Fill-Rounded $g $sheet 930 176 520 700 18
-  Fill-Gradient $g $violet $turquoise 962 206 96 96 48
-  Fill-Rounded $g (Get-Color '#ECEFF4') 1082 222 220 26 10
-  Fill-Rounded $g $line 1082 262 150 14 7
-  $chips = @('#3178C6', '#61DAFB', '#06B6D4', '#3FCF8E', '#F7DF1E', '#E34F26', '#8B7BFF', '#EB6E6E')
-  for ($i = 0; $i -lt $chips.Count; $i++) {
-    $col = $i % 4; $row = [math]::Floor($i / 4)
-    Fill-Rounded $g (Get-Color $chips[$i] 200) (962 + $col * 116) (336 + $row * 48) 100 32 16
-  }
-  for ($i = 0; $i -lt 3; $i++) {
-    $y = 450 + $i * 116
-    Fill-Rounded $g (Get-Color '#363C49') 962 $y 456 100 14
-    Fill-Gradient $g $violet $turquoise 986 ($y + 22) 56 56 12
-    Draw-Lines $g 1064 ($y + 28) 330 @(0.75, 0.5) 30
-  }
-  Fill-Gradient $g $violet $turquoise 1270 810 148 44 22
+  # The page itself: assets/screenshots/cover.png, the top of the site narrow and dark.
+  Draw-Screenshot $g
 }
 
 Save-Images $cover
