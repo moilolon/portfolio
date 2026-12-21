@@ -105,7 +105,8 @@ The variables go in `.env.local`, which is not versioned.
 ## 🚀 Getting started
 
 Node.js 26 and accounts for Supabase, Resend and Google reCAPTCHA. The variables go in
-`.env.local`; [`CLAUDE.md`](CLAUDE.md) lists them.
+`.env.local`; [`CLAUDE.md`](CLAUDE.md) lists them. The `contact_messages` table is created by the
+migrations in `supabase/migrations/` of [`moilolon/home`](https://github.com/moilolon/home).
 
 ```bash
 npm install

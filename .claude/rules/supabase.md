@@ -4,9 +4,10 @@
   (an `sb_secret_...` key; the legacy JWT `anon` / `service_role` keys are deprecated, don't
   use them). It runs as `service_role`, which bypasses Row Level Security, so it is **server
   only**: import it from `src/app/api/`, never from a client component.
-- The browser never talks to Supabase directly: everything goes through an API route. The public
-  roles (`anon`, `authenticated`) get no grants and no policies on `contact_messages`; the only
-  read policy is the owner's, for the owner's token, and it is managed in home.
+- The browser never talks to Supabase directly: everything goes through an API route. `anon` gets
+  nothing on `contact_messages`; `authenticated` gets only `SELECT`, through a policy that lets
+  through only a token whose `user_role` is `owner` (managed in `moilolon/home`). This site uses
+  neither role, only the secret key on the server.
 - Tables today: `contact_messages` (`id`, `name`, `email`, `subject`, `message`,
   `created_at`, `status` = `pending` → `sent` / `failed`, `attempts`), written by
   `src/app/api/contact/route.ts`. `src/app/api/cron/contact/route.ts` retries the `pending` /
