@@ -23,8 +23,8 @@ A phase that finds one of these facts wrong, or a new one, corrects this list in
 - Vercel builds and serves `main`, and deploys a preview of every pull request.
 - The CV is generated at build time, one PDF per language (`.claude/rules/nextjs-development.md`,
   *The CV*).
-- Supabase, Resend and reCAPTCHA are services outside this repo. A migration is a file of a pull
-  request, but applying it is the owner's call (`.claude/rules/supabase.md`); what is set in the
+- Supabase, Resend and reCAPTCHA are services outside this repo. The migrations and settings of
+  Supabase are files of `moilolon/home` (`.claude/rules/supabase.md`); what is set in the
   dashboards of Resend and reCAPTCHA is in no file here.
 - Vercel's previews carry the same keys as production for Supabase, Resend and reCAPTCHA (seen
   with `vercel env ls` on 2026-11-30): a message sent from a preview writes a real row and sends

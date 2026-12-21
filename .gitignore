@@ -20,9 +20,6 @@ npm-debug.log*
 # Local env files
 .env*.local
 
-# Supabase
-/supabase/*.temp
-
 # Vercel
 .vercel
 

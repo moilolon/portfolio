@@ -63,7 +63,6 @@
 | 📝 | `src/content/` | The site's content as JSON, every text in English and Spanish |
 | 🌐 | `src/messages/`, `src/i18n/` | The interface texts and the next-intl setup; `src/proxy.ts` sends a URL without language to `/en` or `/es` |
 | 🛠️ | `src/lib/` | Typed adapters over the content, contact rules, the Supabase and Resend clients, reCAPTCHA, the CV layout and its unit tests |
-| 🗄️ | `supabase/migrations/` | The SQL of the `contact_messages` table |
 | 🖼️ | `public/`, `assets/` | The avatar and project images; the scripts that draw the README images |
 | ⏰ | `vercel.json` | The daily cron of the contact messages |
 | ✅ | `.github/` | Checks, labeler and Dependabot |

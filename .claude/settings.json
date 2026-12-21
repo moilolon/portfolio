@@ -34,9 +34,7 @@
       "Bash(git push:*)",
       "PowerShell(git push:*)",
       "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)",
-      "Bash(supabase db push:*)",
-      "PowerShell(supabase db push:*)"
+      "Bash(gh pr merge:*)"
     ]
   }
 }

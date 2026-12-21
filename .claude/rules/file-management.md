@@ -4,7 +4,6 @@
 
 - `src/` — all application code and content.
 - `public/` — static assets.
-- `supabase/migrations/` — database schema.
 - `.claude/`, `CLAUDE.md`, `README.md` — project docs and tooling.
 
 ## Skip these (don't scan or read for code tasks)
@@ -12,7 +11,6 @@
 - `node_modules/`
 - `.next/`, `out/`, `build/` — build output
 - `package-lock.json` — read only to answer a dependency question
-- `supabase/.temp/` — Supabase CLI state
 - `*.tsbuildinfo`, `next-env.d.ts` — generated
 
 ## Never read or commit (sensitive)

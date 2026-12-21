@@ -118,11 +118,10 @@ web:
 
 # --- This repo's own labels: one per part of it, each with its description in the line above ---
 
-# Supabase: the database and its client
+# Supabase: its client (the database itself lives in home)
 supabase:
     - changed-files:
           - any-glob-to-any-file:
-                - "supabase/**"
                 - "src/lib/supabase/**"
 
 # The contact form, its API route and its modals
