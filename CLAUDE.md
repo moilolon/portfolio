@@ -12,7 +12,7 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 | Task | Read |
 | ---- | ---- |
 | Any component, section, page, API route or content change | `.claude/rules/nextjs-development.md` |
-| Supabase table, migration or query | `.claude/rules/supabase.md` |
+| The Supabase client or how the site uses its table (migrations are in `moilolon/home`) | `.claude/rules/supabase.md` |
 | Commits, branches, PRs | `.claude/rules/git-workflow.md` |
 | A request too large for one pull request | `docs/plan.md` (the build plan), `.claude/rules/orchestration.md` |
 | What to skip, what never to read | `.claude/rules/file-management.md` |
@@ -74,7 +74,6 @@ src/
 │   └── colors.ts             # tint() for technology chip backgrounds
 └── types/                    # one file per content type (experience, projects, …), moilolon-nav.d.ts
 public/                       # avatar.jpg (also the photo of the CV), projects/*.png|svg
-supabase/migrations/          # NNN_description.sql
 vercel.json                   # the daily cron of the contact messages
 assets/                       # drawing scripts (powershell -NoProfile -File assets/<script>): draw-images.ps1 → the README cover (a real capture of the site inside the window), the icon (also the project's icon in Orca) and the GitHub social preview (uploaded by hand in Settings); draw-logo.ps1 → public/projects/moilolon.png, this project's card, from the favicon
 #   assets/screenshots.json + assets/screenshots/ → the captures of the site (the cover's and the README gallery's), made with workbench's capture.js (see below)

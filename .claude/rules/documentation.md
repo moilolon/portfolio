@@ -8,7 +8,7 @@
 | ---- | ---- |
 | Stack, architecture, commands, critical conventions | `CLAUDE.md` |
 | How to write code here | `.claude/rules/nextjs-development.md` |
-| Database | `.claude/rules/supabase.md` + `supabase/migrations/` |
+| Database | `.claude/rules/supabase.md` (the client; migrations are in `moilolon/home`) |
 | What the site offers, for visitors of the repo | `README.md` |
 
 ## Keeping it current
