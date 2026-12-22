@@ -37,6 +37,24 @@ moilolon-nav {
   --moilolon-nav-border: var(--border);
 }
 
+/* The account button (<moilolon-account>, same script) looks like the theme toggle beside it: no
+   circle until it is pointed at. Its size is set here too, so the bar does not move when the script
+   arrives. */
+moilolon-account {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  --moilolon-account-border: transparent;
+  --moilolon-account-border-hover: var(--border);
+  --moilolon-nav-surface: var(--card);
+  --moilolon-nav-text: var(--foreground);
+  --moilolon-nav-border: var(--border);
+}
+
+moilolon-account:hover {
+  --moilolon-account-background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
 /* The theme is set on <html data-theme> by an inline script (system preference or saved choice) */
 :root[data-theme="dark"] {
   color-scheme: dark;

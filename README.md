@@ -78,6 +78,8 @@ Commands: `npm run dev`, `build`, `lint` and `test` (Node's test runner).
 - **English and Spanish.** Every page lives under `/en` and `/es`. The choice is kept in a
   cookie shared with the other moilolon.com sites; without it, the browser's language decides.
 - **Light and dark.** It follows the system and remembers a manual choice, with no flash on load.
+- **The moilolon account.** The button at the right end of the bar, shared with the other
+  moilolon.com sites, signs in on moilolon.com; no page here needs it.
 - **The contact form** is protected by invisible reCAPTCHA v3, a honeypot and a rate
   limit. Each message is saved in Supabase and notified by email with Resend; the ones
   that fail are retried daily.

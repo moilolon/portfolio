@@ -96,7 +96,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           {children}
         </NextIntlClientProvider>
-        {/* Defines <moilolon-nav>, the site switcher shared by every moilolon.com site (used in Navbar) */}
+        {/* Defines <moilolon-nav> and <moilolon-account>, shared by every moilolon.com site (used in Navbar) */}
         <Script src="https://moilolon.com/nav.js" strategy="afterInteractive" />
         <Analytics />
         <SpeedInsights />
