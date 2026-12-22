@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import ContactModal from '@/components/modals/ContactModal';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
@@ -37,7 +37,7 @@ export default function Navbar() {
         isScrolled ? 'shadow-sm dark:shadow-none dark:border-b dark:border-border' : ''
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 max-[359px]:px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex-shrink-0 font-bold text-xl">
             {/* The site switcher shared by every moilolon.com site; the link shows if its script does not load */}
@@ -45,7 +45,7 @@ export default function Navbar() {
               <Link href="/">Portfolio</Link>
             </moilolon-nav>
           </div>
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <div className="ml-10 flex items-center space-x-4">
               {navItems.map((item) => (
                 <a
@@ -64,11 +64,14 @@ export default function Navbar() {
               </button>
               <LanguageSwitcher />
               <ThemeToggle />
+              {/* The account, filled by nav.js: the right end of the bar */}
+              <moilolon-account />
             </div>
           </div>
-          <div className="md:hidden flex items-center gap-1">
+          <div className="lg:hidden flex items-center gap-1 max-[359px]:gap-0">
             <LanguageSwitcher />
             <ThemeToggle />
+            <moilolon-account />
             <MobileMenu />
           </div>
         </div>
@@ -86,10 +89,30 @@ function MobileMenu() {
   const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the menu and gives the focus back to its button
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   return (
     <div>
       <button
+        ref={toggleRef}
         onClick={() => setIsOpen(!isOpen)}
         className="inline-flex items-center justify-center p-2 rounded-md hover:bg-foreground/10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
         aria-expanded={isOpen}
