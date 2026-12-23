@@ -72,7 +72,7 @@ export default function Navbar() {
             <LanguageSwitcher />
             <ThemeToggle />
             <moilolon-account />
-            <MobileMenu />
+            <MobileMenu onContact={() => setIsContactModalOpen(true)} />
           </div>
         </div>
       </div>
@@ -85,10 +85,14 @@ export default function Navbar() {
   );
 }
 
-function MobileMenu() {
+interface MobileMenuProps {
+  // Opens the contact window, which belongs to the bar
+  onContact: () => void;
+}
+
+function MobileMenu({ onContact }: MobileMenuProps) {
   const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Escape closes the menu and gives the focus back to its button
@@ -137,7 +141,7 @@ function MobileMenu() {
             <button
               onClick={() => {
                 setIsOpen(false);
-                setIsContactModalOpen(true);
+                onContact();
               }}
               className="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-foreground/10"
             >
@@ -146,11 +150,6 @@ function MobileMenu() {
           </div>
         </div>
       )}
-
-      <ContactModal
-        isOpen={isContactModalOpen}
-        onClose={() => setIsContactModalOpen(false)}
-      />
     </div>
   );
 }
