@@ -5,7 +5,8 @@
 | Change | File |
 | ------ | ---- |
 | A job, project, technology, degree, course, language, personal detail or About me text | `src/content/<section>.json`, typed by `src/types/<section>.ts` |
-| The color or icon of a technology, the look of the quick links | `src/lib/constants/technologies.tsx`, `information.tsx` (adapters over `src/content/`) |
+| The color or icon of a technology | `src/lib/constants/technologies.tsx` (adapter over `src/content/`) |
+| The look of the quick links | `src/components/sections/QuickLinks.tsx` |
 | A project screenshot or the avatar | `public/projects/`, `public/avatar.jpg` |
 | What the CV says | the same `src/content/` files; phone and birth date in `src/content/cv.json` |
 | How the CV looks, its section titles | `src/lib/cv/CvDocument.tsx`, the `cv` namespace of `src/messages/` |
@@ -80,7 +81,10 @@ component, or it ships to the browser.
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
   `src/lib/constants/`: that would ship the content in both languages, and the icons, to the
-  browser.
+  browser. What it needs comes as a prop, only that field (the contact form gets `contactEmail`
+  from `page.tsx`). The adapters and the Supabase client start with `import 'server-only'`, which
+  Next.js resolves without the package and fails the build, and `src/lib/client-imports.test.ts`
+  follows the imports of every client component down to the JSON files.
 - Anything that opens or closes is a `<button>` with `aria-expanded` (and `aria-controls` when
   it owns a panel), never a `<div>` with `onClick`.
 - Reuse `ui/Modal` and `ui/Toast` instead of writing new overlays or notifications. `Modal` is

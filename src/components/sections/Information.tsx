@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import QuickLinks from '@/components/sections/QuickLinks';
 import { getPersonalInfo } from '@/lib/constants/information';
 
 export default function Information() {
@@ -36,22 +36,7 @@ export default function Information() {
               {personalInfo.title} | {personalInfo.location}
             </h2>
 
-            {/* Social Links */}
-            <div className="flex flex-wrap gap-4 justify-center md:justify-start mb-6">
-              {personalInfo.socials.map((social) => (
-                <Link
-                  key={social.id}
-                  href={social.url}
-                  target="_blank"
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${social.color}`}
-                >
-                  <div className="h-5 w-5">
-                    {social.icon}
-                  </div>
-                  <span>{t(social.id)}</span>
-                </Link>
-              ))}
-            </div>
+            <QuickLinks personalInfo={personalInfo} />
 
             {/* Brief Introduction */}
             <p className="text-lg max-w-2xl">

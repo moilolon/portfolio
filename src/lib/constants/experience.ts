@@ -1,3 +1,4 @@
+import 'server-only';
 import content from '@/content/experience.json';
 import { findTechnologies } from './technologies';
 import { localize, type Locale } from '@/lib/i18n';

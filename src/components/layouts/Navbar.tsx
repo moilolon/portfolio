@@ -11,7 +11,12 @@ import { Link } from '@/i18n/navigation';
 // The section anchors; their label is the message "nav.<id>"
 const navItems = ['technologies', 'experience', 'projects', 'training', 'about'] as const;
 
-export default function Navbar() {
+interface NavbarProps {
+  // For the contact window. A prop: a client component cannot read the content
+  contactEmail: string;
+}
+
+export default function Navbar({ contactEmail }: NavbarProps) {
   const t = useTranslations('nav');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
@@ -72,7 +77,7 @@ export default function Navbar() {
             <LanguageSwitcher />
             <ThemeToggle />
             <moilolon-account />
-            <MobileMenu />
+            <MobileMenu onContact={() => setIsContactModalOpen(true)} />
           </div>
         </div>
       </div>
@@ -80,15 +85,20 @@ export default function Navbar() {
       <ContactModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
+        contactEmail={contactEmail}
       />
     </nav>
   );
 }
 
-function MobileMenu() {
+interface MobileMenuProps {
+  // Opens the contact window, which belongs to the bar
+  onContact: () => void;
+}
+
+function MobileMenu({ onContact }: MobileMenuProps) {
   const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Escape closes the menu and gives the focus back to its button
@@ -137,7 +147,7 @@ function MobileMenu() {
             <button
               onClick={() => {
                 setIsOpen(false);
-                setIsContactModalOpen(true);
+                onContact();
               }}
               className="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-foreground/10"
             >
@@ -146,11 +156,6 @@ function MobileMenu() {
           </div>
         </div>
       )}
-
-      <ContactModal
-        isOpen={isContactModalOpen}
-        onClose={() => setIsContactModalOpen(false)}
-      />
     </div>
   );
 }

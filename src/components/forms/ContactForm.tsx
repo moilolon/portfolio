@@ -13,11 +13,12 @@ import {
   type ContactErrors,
   type ContactField,
 } from '@/lib/contact';
-import { contactEmail } from '@/lib/constants/information';
 import { getRecaptchaToken, loadRecaptcha, RECAPTCHA_CONTACT_ACTION } from '@/lib/recaptcha';
 import { EmailIcon, LoadingSpinnerIcon, MessageIcon, UserIcon } from '@/components/icons/forms';
 
 interface ContactFormProps {
+  // The address offered when a message cannot be sent
+  contactEmail: string;
   onSuccess?: () => void;
 }
 
@@ -38,7 +39,7 @@ const fieldStateClass = (hasError: boolean) => hasError
   : 'border-foreground/10 focus:border-blue-500 focus:ring-blue-500/20';
 const linkClass = 'text-blue-500 hover:text-blue-600';
 
-export default function ContactForm({ onSuccess }: ContactFormProps) {
+export default function ContactForm({ contactEmail, onSuccess }: ContactFormProps) {
   const t = useTranslations('contact');
   const [values, setValues] = useState<ContactData>(EMPTY_FORM);
   const [errors, setErrors] = useState<ContactErrors>({});

@@ -1,3 +1,4 @@
+import 'server-only';
 import content from '@/content/technologies.json';
 import { localize, type Locale } from '@/lib/i18n';
 import type { Technology, TechnologyCategory, TechnologyUsage } from '@/types/technologies';

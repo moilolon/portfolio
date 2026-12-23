@@ -8,9 +8,10 @@ import { EmailIcon } from '@/components/icons/forms';
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
+  contactEmail: string;
 }
 
-export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
+export default function ContactModal({ isOpen, onClose, contactEmail }: ContactModalProps) {
   const t = useTranslations('contact');
 
   return (
@@ -27,7 +28,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             {t('intro')}
           </p>
         </div>
-        <ContactForm onSuccess={onClose} />
+        <ContactForm contactEmail={contactEmail} onSuccess={onClose} />
       </div>
     </Modal>
   );
