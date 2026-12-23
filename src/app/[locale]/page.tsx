@@ -44,7 +44,7 @@ export default function Home({ params }: { params: Promise<{ locale: string }> }
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }}
       />
-      <Navbar />
+      <Navbar contactEmail={profile.email} />
       <Information />
       <Technologies />
       <Experience />

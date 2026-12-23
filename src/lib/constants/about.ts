@@ -1,3 +1,4 @@
+import 'server-only';
 import content from '@/content/about.json';
 import { localize, type Locale } from '@/lib/i18n';
 import type { About } from '@/types/about';

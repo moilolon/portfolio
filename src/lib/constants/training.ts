@@ -1,3 +1,4 @@
+import 'server-only';
 import content from '@/content/training.json';
 import languages from '@/content/languages.json';
 import { localize, type Locale } from '@/lib/i18n';

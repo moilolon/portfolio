@@ -11,7 +11,12 @@ import { Link } from '@/i18n/navigation';
 // The section anchors; their label is the message "nav.<id>"
 const navItems = ['technologies', 'experience', 'projects', 'training', 'about'] as const;
 
-export default function Navbar() {
+interface NavbarProps {
+  // For the contact window. A prop: a client component cannot read the content
+  contactEmail: string;
+}
+
+export default function Navbar({ contactEmail }: NavbarProps) {
   const t = useTranslations('nav');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
@@ -80,6 +85,7 @@ export default function Navbar() {
       <ContactModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
+        contactEmail={contactEmail}
       />
     </nav>
   );

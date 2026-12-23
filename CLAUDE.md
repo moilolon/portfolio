@@ -48,7 +48,7 @@ src/
 │   └── api/cron/contact/route.ts  # GET (Vercel Cron, daily): retry unsent notifications
 ├── components/
 │   ├── layouts/Navbar.tsx    # site switcher (<moilolon-nav>), section links, Contact button, theme toggle, account button (<moilolon-account>)
-│   ├── sections/             # Information, Technologies, Experience, Projects, Training, AboutMe; the three
+│   ├── sections/             # Information (with QuickLinks), Technologies, Experience, Projects, Training, AboutMe; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid)
 │   ├── modals/ContactModal.tsx
 │   ├── forms/ContactForm.tsx
@@ -61,7 +61,7 @@ src/
 ├── content/                  # the site's CONTENT as JSON, every text in English and Spanish: profile, technologies,
 │                             #   experience, projects, training, languages, about; cv.json holds what only the CV shows
 ├── lib/
-│   ├── constants/            # typed adapters over content/: get<Section>(locale), adding what is not data (icons, colors)
+│   ├── constants/            # typed adapters over content/: get<Section>(locale), adding the icon and color of each technology; server only
 │   ├── i18n.ts               # the locales (en, es) and localize(), which picks one language out of the content
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
 │   ├── supabase/client.ts    # server only (secret key)
