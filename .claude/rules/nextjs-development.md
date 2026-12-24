@@ -6,6 +6,7 @@
 | ------ | ---- |
 | A job, project, technology, degree, course, language, personal detail or About me text | `src/content/<section>.json`, typed by `src/types/<section>.ts` |
 | The color or icon of a technology | `src/lib/constants/technologies.tsx` (adapter over `src/content/`) |
+| Which project filters are offered, their order, what each one leaves | `src/lib/project-filters.ts` |
 | The look of the quick links | `src/components/sections/QuickLinks.tsx` |
 | A project screenshot or the avatar | `public/projects/`, `public/avatar.jpg` |
 | What the CV says | the same `src/content/` files; phone and birth date in `src/content/cv.json` |
@@ -77,8 +78,8 @@ component, or it ships to the browser.
 - Props typed with an `interface <Name>Props` next to the component; shared content types go
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
-  browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, TechnologiesTabs, ContactForm, Field,
-  ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
+  browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
+  ContactForm, Field, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
@@ -144,15 +145,23 @@ component, or it ships to the browser.
 - `npm test` runs `src/**/*.test.ts` with the test runner of Node (`node:test`, `node:assert`):
   no framework and no build step, Node reads the TypeScript directly.
 - A test file sits next to what it tests and imports it with its extension
-  (`./contact.ts`), which Node requires. For that reason it can only reach modules without
-  `@/` imports or JSX: keep the logic worth testing in plain `.ts` files.
-- The exception are the routes of the contact form and the modules behind it that use `@/` or
-  `server-only` (`contact.ts` does not). Their tests import `src/lib/testing/services.ts` first,
-  which resolves `@/` and `server-only` and answers for Supabase, Resend and Google, and then load
-  the module with `await import()`. A test there reads the real requests and the logs, and none of
-  the requests leaves the machine.
+  (`./contact.ts`), which Node requires. By itself it can only reach modules without `@/`
+  imports or JSX: keep the logic worth testing in plain `.ts` files.
+- For the rest there is `src/lib/testing/modules.ts`, which resolves `@/` and `server-only` and
+  reads JSX. A test imports it first, or one of the two modules built on it, and then loads what
+  it tests with `await import()`:
+    - `services.ts`, for what calls a service or writes to the logs: it answers for Supabase,
+      Resend and Google. A test there reads the real requests and the logs, and none of the
+      requests leaves the machine.
+    - `components.ts`, for what a component does with its props and its state: `draw()` gives its
+      HTML with `react-dom/server`, after pressing the buttons it is told to. There is no DOM: no
+      effects, focus or styles, nothing that changes after an `await`, and it presses only what the
+      component itself returns, not what is inside its child components. Those are tested on their
+      own, as in `Projects.test.ts`.
+- `recaptcha.ts`, next to them, stands for the script of reCAPTCHA in the browser: import it first
+  too when what is tested sends the contact form.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
-- Logic that lives in a file Node cannot load (the proxy, a component) is tested by
+- Logic that lives in a file Node cannot load (the proxy) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.
 
 ## Before calling it done
