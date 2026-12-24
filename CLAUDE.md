@@ -75,7 +75,8 @@ src/
 │   ├── recaptcha.ts          # browser: reCAPTCHA v3 loader + action name shared with the API
 │   ├── recaptcha/verify.ts   # server only: asks Google about the token and decides (action and score)
 │   ├── cv/CvDocument.tsx     # the layout of the CV as a PDF (server only)
-│   ├── lang.ts               # the language cookie shared with the other moilolon.com sites
+│   ├── shared-cookie.ts      # the text of the cookies shared with the other moilolon.com sites, and which hosts are theirs
+│   ├── lang.ts               # the language: which path has one, and the shared cookie that remembers it
 │   ├── testing/              # tests only: modules.ts (loads the site's modules in Node), services.ts (stand-ins of the services),
 │   │                         #   components.ts (draws a component to HTML), recaptcha.ts (its script in the browser)
 │   ├── site.ts               # SITE_URL, the base of every absolute URL
