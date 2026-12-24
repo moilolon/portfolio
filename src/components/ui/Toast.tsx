@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useEffectEvent, useState } from 'react';
-import { createPortal } from 'react-dom';
+import Portal from '@/components/ui/Portal';
 import ToastMessage from '@/components/ui/ToastMessage';
-import { useIsClient } from '@/lib/use-is-client';
 
 interface ToastProps {
   message: string;
@@ -14,7 +13,6 @@ interface ToastProps {
 
 export default function Toast({ message, type, duration = 3000, onClose }: ToastProps) {
   const [isVisible, setIsVisible] = useState(true);
-  const isClient = useIsClient();
 
   // The latest onClose without restarting the countdown each time the parent re-renders
   const close = useEffectEvent(onClose);
@@ -33,10 +31,9 @@ export default function Toast({ message, type, duration = 3000, onClose }: Toast
     };
   }, [duration]);
 
-  if (!isClient) return null;
-
-  return createPortal(
-    <ToastMessage message={message} type={type} isVisible={isVisible} />,
-    document.body,
+  return (
+    <Portal>
+      <ToastMessage message={message} type={type} isVisible={isVisible} />
+    </Portal>
   );
 }
