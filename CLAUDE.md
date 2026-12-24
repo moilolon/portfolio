@@ -48,7 +48,7 @@ src/
 │   └── api/cron/contact/route.ts  # GET (Vercel Cron, daily): retry unsent notifications
 ├── components/
 │   ├── layouts/Navbar.tsx    # site switcher (<moilolon-nav>), section links, Contact button, theme toggle, account button (<moilolon-account>)
-│   ├── sections/             # Sections draws them all in order: Information (with QuickLinks), Technologies, Experience, Projects, Training, AboutMe; the three
+│   ├── sections/             # one component per section, and Sections, which draws them all in the order of lib/sections.ts; Information includes QuickLinks; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
 │   ├── modals/ContactModal.tsx
 │   ├── forms/                # ContactForm (its state and markup), Field (label, control and error of each field)

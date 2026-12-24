@@ -28,13 +28,17 @@ describe('Sections', () => {
     );
   });
 
-  it('titles each one after the first with its own text', () => {
-    const titles = [...html.matchAll(/<section id="[^"]*" class="py-20[^"]*"><div [^>]*><h2 [^>]*>(.*?)<\/h2>/g)];
+  it('titles each one with its own text, except Information, which has a frame of its own', () => {
+    const titles = [...html.matchAll(/<section id="([^"]*)" class="py-20[^"]*"><div [^>]*><h2 [^>]*>(.*?)<\/h2>/g)];
 
-    assert.deepEqual(
-      titles.map(([, title]) => title),
-      ['Technologies', 'Experience', 'Projects', 'Training &amp; Education', 'About Me'],
-    );
+    // By id: the order is the one of the list, whatever it is
+    assert.deepEqual(Object.fromEntries(titles.map(([, id, title]) => [id, title])), {
+      technologies: 'Technologies',
+      experience: 'Experience',
+      projects: 'Projects',
+      training: 'Training &amp; Education',
+      about: 'About Me',
+    });
   });
 });
 
