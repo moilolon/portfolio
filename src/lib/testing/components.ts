@@ -41,14 +41,15 @@ const textOf = (node: ReactNode): string => Children.toArray(node)
   .map((child) => (isElement(child) ? textOf(child.props.children) : String(child)))
   .join('');
 
-// Calls a prop of the only element that matches: none, or more than one, is an error
-export function call(prop: string, matches: (element: Element) => boolean): Step {
+// Calls a prop of the only element that matches, with what it expects to receive: none, or more
+// than one, is an error
+export function call(prop: string, matches: (element: Element) => boolean, ...received: unknown[]): Step {
   return (drawn) => {
     const found = elementsOf(drawn).filter(matches);
     if (found.length !== 1) {
       throw new Error(`Expected one element to call ${prop} on, found ${found.length}`);
     }
-    (found[0].props[prop] as () => void)();
+    (found[0].props[prop] as (...values: unknown[]) => void)(...received);
   };
 }
 

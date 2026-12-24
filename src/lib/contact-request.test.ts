@@ -1,29 +1,12 @@
 import { captureLogs } from './testing/services.ts';
+import { appendScript, execute } from './testing/recaptcha.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
-process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY = 'site-key';
 const { prepareContactRequest, sendContactMessage } = await import('./contact-request.ts');
 
 const message = { name: 'Ada', email: 'ada@example.com', subject: 'Hello', message: 'Hi there' };
-
-interface Script {
-  src: string;
-  onload: () => void;
-  onerror: () => void;
-}
-
-// The part of the browser that loads the script of reCAPTCHA, which here answers at once
-const appendScript = mock.fn((script: Script) => script.onload());
-const execute = mock.fn(async (): Promise<string> => 'visitor-token');
-Object.assign(globalThis, {
-  window: { grecaptcha: { ready: (callback: () => void) => callback(), execute } },
-  document: {
-    createElement: () => ({}),
-    head: { appendChild: appendScript },
-  },
-});
 
 const answerWith = (answer: () => Promise<Response>) => mock.method(globalThis, 'fetch', answer);
 
