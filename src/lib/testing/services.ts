@@ -41,6 +41,8 @@ Object.assign(process.env, {
   RECAPTCHA_SECRET_KEY: 'placeholder',
   NOTIFICATION_EMAIL: 'owner@example.com',
 });
+// With it, the client of Resend writes lines of its own
+delete process.env.RESEND_DEBUG;
 
 export interface ServiceCall {
   // The method and where it goes, with its query decoded: 'PATCH /rest/v1/…?id=eq.1'
@@ -148,12 +150,17 @@ export interface Log {
   line: string;
 }
 
-// Silences the console and returns what is written to it from then on
+// How Node opens its own warnings, which reach the same console: '(node:1234) Warning: …'
+const NODE_WARNING = /^\(node:\d+\) /;
+
+// Silences the console and returns what the site writes to it from then on
 export function captureLogs(): Log[] {
   const logs: Log[] = [];
   for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const) {
     mock.method(console, method, (...values: unknown[]) => {
-      logs.push({ title: values[0], line: inspect(values, { depth: Infinity }) });
+      if (!NODE_WARNING.test(String(values[0]))) {
+        logs.push({ title: values[0], line: inspect(values, { depth: Infinity }) });
+      }
     });
   }
   return logs;

@@ -48,6 +48,16 @@ describe('POST /api/contact', () => {
     }
   });
 
+  // The error of JSON.parse repeats the text it cannot read; post() checks each line of the log
+  it('writes nothing in the logs about a body that is not JSON', async () => {
+    for (const value of Object.values(form)) {
+      const { status, lines } = await post(value);
+
+      assert.equal(status, 400);
+      assert.deepEqual(lines, []);
+    }
+  });
+
   it('answers a bot that fills the honeypot as if it worked, and does nothing', async () => {
     const { status, answer, requests, logs } = await post({ ...form, contact_reference: 'spam' });
 

@@ -2,6 +2,7 @@ import { captureLogs, fakeServices } from '../testing/services.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 
+const { resend } = await import('./client.ts');
 const { sendContactNotification } = await import('./contact.ts');
 const { buildContactEmail } = await import('./contact-email.ts');
 
@@ -33,6 +34,16 @@ describe('sendContactNotification', () => {
       assert.equal(await sendContactNotification(message), false);
       assert.deepEqual(logs.map(({ title }) => title), ['Email error:']);
     }
+  });
+
+  it('logs only the summary when the client throws an error that quotes the visitor', async () => {
+    mock.method(resend.emails, 'send', async () => {
+      throw new TypeError(Object.values(message).join(', '));
+    });
+    const logs = captureLogs();
+
+    assert.equal(await sendContactNotification(message), false);
+    assert.deepEqual(logs.map(({ line }) => line), ['[ \'Email error:\', { name: \'TypeError\' } ]']);
   });
 
   it('leaves out a reply address that is not a single one', async () => {

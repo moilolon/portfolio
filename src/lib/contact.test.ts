@@ -140,6 +140,18 @@ describe('validateContact', () => {
     assert.equal(data.email, 'ada@example.com');
   });
 
+  it('removes what cannot be seen at the ends of the email, and refuses it inside', () => {
+    for (const hidden of ['\u200b', '\ufeff', '\u2060', '\u00ad', '\u200d', '\u202a', '\0', ' \u200b \u200e']) {
+      const { data, errors } = validateContact({ ...valid, email: `${hidden}ada@example.com${hidden}` });
+
+      assert.deepEqual(errors, {}, JSON.stringify(hidden));
+      assert.equal(data.email, 'ada@example.com');
+    }
+
+    assert.deepEqual(validateContact({ ...valid, email: 'ada\u200b@example.com' }).errors, { email: 'invalidEmail' });
+    assert.deepEqual(validateContact({ ...valid, email: ' \u200b ' }).errors, { email: 'required' });
+  });
+
   it('keeps the single-line fields on one line', () => {
     const { data } = validateContact({ ...valid, subject: 'Hello\r\nBcc: someone@example.com' });
 

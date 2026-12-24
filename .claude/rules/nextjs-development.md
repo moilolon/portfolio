@@ -123,6 +123,8 @@ component, or it ships to the browser.
 - Log the error server-side, return a generic message to the client. Never log an error whole, nor
   its message: Postgres repeats the row it refuses, with what the visitor wrote. Log
   `summarizeError()` (`src/lib/error-summary.ts`): name, code and status, plus the id of the row.
+- `RESEND_DEBUG` must never be `true` where real messages pass (production, and the previews, which
+  carry its keys): the Resend client then logs its errors whole, and the code cannot turn it off.
 - Contact input is validated with `validateContact()` on both sides, and every visitor value is
   escaped before it goes into the HTML of an email (`src/lib/resend/contact-email.ts`). What
   counts as one email address is `isEmailAddress()` in `src/lib/contact.ts`, which also decides

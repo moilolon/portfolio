@@ -40,6 +40,13 @@ const ADDRESS_BREAKERS = /[,;:<>"()[\]\\]|=\?/;
 // two joiners (U+200C, U+200D), which some languages need to write a name.
 const HIDDEN_CHARACTERS = /[\p{Cc}\p{Cs}]|(?![\u200c\u200d])\p{Cf}/u;
 
+// From the first character of an address to the last one that can be seen. What is left out came
+// with a copy and paste: the spaces and the invisible characters at both ends, joiners included.
+// It looks for what to keep, since looking for the end to remove takes too long on a long text.
+const ADDRESS_WITHOUT_ENDS = /[^\s\p{Cc}\p{Cf}](?:[^]*[^\s\p{Cc}\p{Cf}])?/u;
+
+const trimAddress = (value: string) => ADDRESS_WITHOUT_ENDS.exec(value)?.[0] ?? '';
+
 // Whether a text is a single email address, safe as the reply address of an email
 export function isEmailAddress(value: string): boolean {
   // Some programs read the wide and small forms (，﹐＠) as the plain signs, so those count too
@@ -60,7 +67,7 @@ const clean = (field: ContactField, value: unknown): string => {
   }
   // Single-line fields: no line breaks, so they are safe in the email subject
   const singleLine = value.replace(/\s+/g, ' ').trim();
-  return field === 'email' ? singleLine.toLowerCase() : singleLine;
+  return field === 'email' ? trimAddress(singleLine).toLowerCase() : singleLine;
 };
 
 export function validateContact(input: unknown): { data: ContactData; errors: ContactErrors; valid: boolean } {

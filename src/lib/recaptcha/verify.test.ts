@@ -70,6 +70,16 @@ describe('verifyRecaptcha', () => {
     assert.equal(await request.text(), 'secret=placeholder&response=a%26b%3Dc');
   });
 
+  it('logs nothing of the error codes when they are not a list', async () => {
+    for (const codes of ['visitor-token', { code: 'visitor-token' }, 7, null]) {
+      fakeServices({ verify: { body: { 'success': false, 'error-codes': codes } } });
+      const logs = captureLogs();
+
+      assert.equal(await verifyRecaptcha('visitor-token'), false);
+      assert.deepEqual(logs.map(({ line }) => line), ['[ \'reCAPTCHA verification failed:\', \'no error codes\' ]']);
+    }
+  });
+
   it('logs why a visitor was turned away, and never the token', async () => {
     const cases = [
       { body: { 'success': false, 'error-codes': ['bad-request'] }, reasons: ['bad-request'] },
