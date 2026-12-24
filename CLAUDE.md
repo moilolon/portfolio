@@ -64,11 +64,13 @@ src/
 │   ├── constants/            # typed adapters over content/: get<Section>(locale), adding the icon and color of each technology; server only
 │   ├── i18n.ts               # the locales (en, es) and localize(), which picks one language out of the content
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
-│   ├── supabase/client.ts    # server only (secret key)
+│   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
+│   ├── supabase/             # server only: client.ts (secret key), contact-messages.ts (the only file that names the table)
 │   ├── resend/               # client.ts, contact.ts (the notification email, HTML-escaped)
 │   ├── recaptcha.ts          # reCAPTCHA v3 loader + action name shared with the API
 │   ├── cv/CvDocument.tsx     # the layout of the CV as a PDF (server only)
 │   ├── lang.ts               # the language cookie shared with the other moilolon.com sites
+│   ├── testing/services.ts   # tests only: loads the server modules in Node, with stand-ins of the services
 │   ├── site.ts               # SITE_URL, the base of every absolute URL
 │   ├── theme.ts              # inline script that sets <html data-theme> before paint
 │   └── colors.ts             # tint() for technology chip backgrounds

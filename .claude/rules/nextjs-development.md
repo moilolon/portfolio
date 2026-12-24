@@ -17,7 +17,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, email in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, email in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -127,6 +127,8 @@ component, or it ships to the browser.
   `vercel firewall rules`, not in the route.
 - The contact route answers 200 when the message is stored even if the email fails: the daily
   cron (`/api/cron/contact`, authorised with `CRON_SECRET`) retries it.
+- The two contact routes keep only HTTP (authorisation, status codes, answers). Only the cron
+  raises `attempts`, never the first send.
 
 ## Tests
 
@@ -135,8 +137,12 @@ component, or it ships to the browser.
 - A test file sits next to what it tests and imports it with its extension
   (`./contact.ts`), which Node requires. For that reason it can only reach modules without
   `@/` imports or JSX: keep the logic worth testing in plain `.ts` files.
+- The server modules of the contact form and its routes are the exception. Their tests import
+  `src/lib/testing/services.ts` first, which resolves `@/` and `server-only` and answers for
+  Supabase, Resend and Google, and then load the module with `await import()`. A test there
+  reads the real requests and the logs, and none of the requests leaves the machine.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
-- Logic that lives in a file Node cannot load (the proxy, a route, a component) is tested by
+- Logic that lives in a file Node cannot load (the proxy, a component) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.
 
 ## Before calling it done
