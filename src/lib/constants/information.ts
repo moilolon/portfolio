@@ -5,5 +5,6 @@ import type { PersonalInfo } from '@/types/information';
 
 // The personal details are content: src/content/profile.json
 export function getPersonalInfo(locale: Locale): PersonalInfo {
-  return localize(content, locale);
+  const profile = localize(content, locale);
+  return { ...profile, location: `${profile.city}, ${profile.country}` };
 }

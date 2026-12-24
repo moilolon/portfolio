@@ -10,7 +10,7 @@ import { SITE_URL } from '@/lib/site';
 // Written at build time from the same profile the page shows.
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'Moisés López López';
+export const alt = getPersonalInfo(DEFAULT_LOCALE).name;
 
 // One image per language, written at build time: the avatar is read from disk,
 // which is only there while building

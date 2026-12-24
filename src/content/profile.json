@@ -4,9 +4,10 @@
     "en": "Salesforce Full Stack Developer",
     "es": "Desarrollador Full Stack de Salesforce"
   },
-  "location": {
-    "en": "A Coruña, Spain",
-    "es": "A Coruña, España"
+  "city": "A Coruña",
+  "country": {
+    "en": "Spain",
+    "es": "España"
   },
   "description": {
     "en": "Software engineer with more than ten years of experience in web development. Specialised in Salesforce Commerce Cloud since 2019, responsible for the analysis and development of the Guess and Rag & Bone online stores for Europe and North America.",

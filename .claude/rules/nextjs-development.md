@@ -18,7 +18,7 @@
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts` |
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
-| Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
+| Metadata / SEO, fonts, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (fonts, analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
 | Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
@@ -43,7 +43,7 @@ component, or it ships to the browser.
 - In a component: `useTranslations('<namespace>')` for the interface, in server and client
   components alike, and `get<Section>(useLocale())` for the content, in server components only.
 - `src/types/next-intl.d.ts` types the keys after `en.json`: a key missing there fails the build,
-  a key missing only in `es.json` does not, so add both at once.
+  a key missing only in `es.json` fails `src/messages/messages.test.ts`, so add both at once.
 - The language is remembered in the cookie `moilolon-lang`, shared with the other moilolon.com
   sites (`src/lib/lang.ts`), not in next-intl's own cookie, which is turned off. Only the language
   switcher writes it. `src/proxy.ts` (what Next.js called middleware before version 16) reads it for a URL without language and falls back to

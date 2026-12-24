@@ -6,7 +6,7 @@ import Sections from '@/components/sections/Sections';
 import { getPersonalInfo } from '@/lib/constants/information';
 import { DEFAULT_LOCALE } from '@/lib/i18n';
 import { isLocale } from '@/lib/lang';
-import { SITE_URL } from '@/lib/site';
+import { personData } from '@/lib/page-metadata';
 
 export default function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: requested } = use(params);
@@ -15,20 +15,7 @@ export default function Home({ params }: { params: Promise<{ locale: string }> }
   // Lets this page be rendered statically (the layout already rejected unknown languages)
   setRequestLocale(locale);
 
-  // Who the page is about, for search engines (schema.org), from the profile it shows
   const profile = getPersonalInfo(locale);
-  const person = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    'name': profile.name,
-    'jobTitle': profile.title,
-    'description': profile.description,
-    'url': `${SITE_URL}/${locale}`,
-    'image': `${SITE_URL}${profile.avatar}`,
-    'email': `mailto:${profile.email}`,
-    'address': { '@type': 'PostalAddress', 'addressLocality': 'A Coruña', 'addressCountry': 'ES' },
-    'sameAs': [profile.github, profile.linkedin],
-  };
 
   const t = useTranslations('footer');
 
@@ -37,7 +24,7 @@ export default function Home({ params }: { params: Promise<{ locale: string }> }
       {/* "<" is escaped so no text of the profile can close the script */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personData(locale, profile)).replace(/</g, '\\u003c') }}
       />
       <Navbar contactEmail={profile.email} />
       <Sections />
