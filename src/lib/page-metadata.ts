@@ -57,6 +57,6 @@ export const personData = (locale: Locale, profile: PersonalInfo) => ({
   'url': `${SITE_URL}/${locale}`,
   'image': `${SITE_URL}${profile.avatar}`,
   'email': `mailto:${profile.email}`,
-  'address': { '@type': 'PostalAddress', 'addressLocality': profile.city, 'addressCountry': 'ES' },
+  'address': { '@type': 'PostalAddress', 'addressLocality': profile.city, 'addressCountry': profile.countryCode },
   'sameAs': [profile.github, profile.linkedin],
 });

@@ -152,7 +152,7 @@ component, or it ships to the browser.
   (`./contact.ts`), which Node requires. By itself it can only reach modules without `@/`
   imports or JSX: keep the logic worth testing in plain `.ts` files.
 - For the rest there is `src/lib/testing/modules.ts`, which resolves `@/` and `server-only` and
-  reads JSX. A test imports it first, or one of the two modules built on it, and then loads what
+  reads JSX. A test imports it first, or one of the three modules built on it, and then loads what
   it tests with `await import()`:
     - `services.ts`, for what calls a service or writes to the logs: it answers for Supabase,
       Resend and Google. A test there reads the real requests and the logs, and none of the
@@ -162,6 +162,9 @@ component, or it ships to the browser.
       effects, focus or styles, nothing that changes after an `await`, and it presses only what the
       component itself returns, not what is inside its child components. Those are tested on their
       own, as in `Projects.test.ts`.
+    - `pages.ts`, for the layout and the page of a language: it stands for what only a build gives
+      (fonts, styles, the server functions of next-intl) and gives what the page returns, without
+      drawing its components.
 - `recaptcha.ts`, next to them, stands for the script of reCAPTCHA in the browser: import it first
   too when what is tested sends the contact form.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
