@@ -1,23 +1,35 @@
-import { fakeServices, type ServiceAnswers } from '../../../../lib/testing/services.ts';
+import { captureLogs, fakeServices, type ServiceAnswers } from '../../../../lib/testing/services.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 
 const { GET } = await import('./route.ts');
 
-const message = { name: 'Ada', email: 'ada@example.com', subject: 'Hello', message: 'Hi there' };
+const message = { name: 'Ada Lovelace', email: 'ada@example.com', subject: 'A question', message: 'Hi there' };
 const refused = { status: 422, body: { message: 'Invalid' } };
 const accepted = { body: { id: 'email-id' } };
 
 async function run(answers?: Partial<ServiceAnswers>, authorization = 'Bearer secret') {
   const calls = fakeServices(answers);
+  const logs = captureLogs();
   const response = await GET(new Request('https://site.test/api/cron/contact', { headers: { authorization } }));
-  return { status: response.status, answer: await response.json(), calls };
+  // Whatever happens, what the visitors wrote stays out of the logs
+  for (const { line } of logs) {
+    for (const value of Object.values(message)) {
+      assert.ok(!line.includes(value), `"${value}" is in the logs: ${line}`);
+    }
+  }
+  return {
+    status: response.status,
+    answer: await response.json(),
+    calls,
+    logs: logs.map(({ title }) => title),
+  };
 }
 
 describe('GET /api/cron/contact', () => {
   beforeEach(() => {
     process.env.CRON_SECRET = 'secret';
-    mock.method(console, 'error', () => {});
+    mock.restoreAll();
     mock.timers.reset();
     mock.timers.enable({ apis: ['Date'], now: new Date('2026-01-02T12:00:00Z') });
   });
@@ -55,7 +67,7 @@ describe('GET /api/cron/contact', () => {
   });
 
   it('sends each message again, then records the result with one attempt more', async () => {
-    const { status, answer, calls } = await run({
+    const { status, answer, calls, logs } = await run({
       select: { body: [{ id: 'a', attempts: 0, ...message }, { id: 'b', attempts: 4, ...message }] },
       email: [refused, accepted],
     });
@@ -70,10 +82,11 @@ describe('GET /api/cron/contact', () => {
     ]);
     assert.deepEqual(calls[2].body, { status: 'failed', attempts: 1 });
     assert.deepEqual(calls[4].body, { status: 'sent', attempts: 5 });
+    assert.deepEqual(logs, ['Email error:']);
   });
 
   it('goes on with the next message when a result cannot be recorded', async () => {
-    const { status, answer, calls } = await run({
+    const { status, answer, calls, logs } = await run({
       select: { body: [{ id: 'a', attempts: 0, ...message }, { id: 'b', attempts: 0, ...message }] },
       update: { status: 400, body: { message: 'No' } },
     });
@@ -81,13 +94,15 @@ describe('GET /api/cron/contact', () => {
     assert.equal(status, 200);
     assert.deepEqual(answer, { retried: 2, sent: 2 });
     assert.equal(calls.length, 5);
+    assert.deepEqual(logs, ['Supabase status update error:', 'Supabase status update error:']);
   });
 
   it('answers a generic error when the messages cannot be read', async () => {
-    const { status, answer, calls } = await run({ select: { status: 400, body: { message: 'No' } } });
+    const { status, answer, calls, logs } = await run({ select: { status: 400, body: { message: 'No' } } });
 
     assert.equal(status, 500);
     assert.deepEqual(answer, { error: 'Internal server error' });
     assert.equal(calls.length, 1);
+    assert.deepEqual(logs, ['Contact cron error:']);
   });
 });

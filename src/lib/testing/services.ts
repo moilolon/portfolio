@@ -1,6 +1,8 @@
 import { registerHooks } from 'node:module';
 import { existsSync } from 'node:fs';
+import { mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { inspect } from 'node:util';
 
 // Only for the tests: lets Node load the server modules, and answers for the services they call,
 // so that a test reads the real requests of the real clients and none of them leaves the machine.
@@ -104,6 +106,9 @@ export function fakeServices(answers: Partial<ServiceAnswers> = {}): ServiceCall
     const query = decodeURIComponent(url.search);
     calls.push({ request: `${method} ${url.pathname}${query}`, body: readBody(init?.body) });
 
+    // As the real fetch does: a request whose time is over gets no answer
+    init?.signal?.throwIfAborted();
+
     const answer = answerTo(url, method);
     if (answer instanceof Error) {
       throw answer;
@@ -116,4 +121,22 @@ export function fakeServices(answers: Partial<ServiceAnswers> = {}): ServiceCall
   };
 
   return calls;
+}
+
+export interface Log {
+  // The text that opens the line: 'Supabase error:'
+  title: unknown;
+  // The whole line, as the console would write it
+  line: string;
+}
+
+// Silences the console and returns what is written to it from then on
+export function captureLogs(): Log[] {
+  const logs: Log[] = [];
+  for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const) {
+    mock.method(console, method, (...values: unknown[]) => {
+      logs.push({ title: values[0], line: inspect(values, { depth: Infinity }) });
+    });
+  }
+  return logs;
 }

@@ -140,7 +140,7 @@ component, or it ships to the browser.
 - The server modules of the contact form and its routes are the exception. Their tests import
   `src/lib/testing/services.ts` first, which resolves `@/` and `server-only` and answers for
   Supabase, Resend and Google, and then load the module with `await import()`. A test there
-  reads the real requests, and none leaves the machine.
+  reads the real requests and the logs, and none of the requests leaves the machine.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
 - Logic that lives in a file Node cannot load (the proxy, a component) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.
