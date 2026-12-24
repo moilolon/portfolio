@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabase } from './client';
+import { summarizeError } from '@/lib/error-summary';
 import type { ContactData } from '@/lib/contact';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -40,14 +41,14 @@ const database: SupabaseClient<Database> = supabase;
 
 // Stores a new message, its notification still to be sent. Returns its id, or null if it failed.
 export async function saveContactMessage(message: ContactData): Promise<string | null> {
-  const { data, error } = await database
+  const { data, error, status } = await database
     .from('contact_messages')
     .insert({ ...message, status: 'pending' })
     .select('id')
     .single();
 
   if (error) {
-    console.error('Supabase error:', error);
+    console.error('Supabase error:', summarizeError(error, status));
     return null;
   }
   // Not expected, whatever the types say: without its id, the delivery could not be recorded
@@ -69,7 +70,7 @@ export interface UnsentFilter {
 export async function findUnsentMessages(
   { maxAttempts, createdBefore, limit }: UnsentFilter,
 ): Promise<UnsentMessage[]> {
-  const { data, error } = await database
+  const { data, error, status } = await database
     .from('contact_messages')
     .select('id, name, email, subject, message, attempts')
     .in('status', ['pending', 'failed'])
@@ -79,7 +80,8 @@ export async function findUnsentMessages(
     .limit(limit);
 
   if (error) {
-    throw error;
+    // A new error, which does not quote the one of the service
+    throw Object.assign(new Error('The unsent messages could not be read'), summarizeError(error, status));
   }
   return data;
 }
@@ -87,14 +89,14 @@ export async function findUnsentMessages(
 // Records whether the notification was sent, and the attempts when they are given. A failure is
 // only logged: the message is stored, and the cron finds it again.
 export async function recordDelivery(id: string, sent: boolean, attempts?: number): Promise<void> {
-  const status = sent ? 'sent' : 'failed';
+  const delivery = sent ? 'sent' : 'failed';
 
-  const { error } = await database
+  const { error, status } = await database
     .from('contact_messages')
-    .update(attempts === undefined ? { status } : { status, attempts })
+    .update(attempts === undefined ? { status: delivery } : { status: delivery, attempts })
     .eq('id', id);
 
   if (error) {
-    console.error('Supabase status update error:', error);
+    console.error('Supabase status update error:', { id, ...summarizeError(error, status) });
   }
 }

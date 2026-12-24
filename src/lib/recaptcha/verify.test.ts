@@ -35,9 +35,20 @@ describe('isAcceptedVisitor', () => {
     assert.equal(isAcceptedVisitor({ success: true, action: 'contact' }), false);
   });
 
-  // Not a rule to keep, but what happens today: see the comment of the comparison
-  it('accepts a score that cannot be read as a number', () => {
-    assert.equal(isAcceptedVisitor({ ...verdict, score: 'abc' } as unknown as RecaptchaVerdict), true);
+  it('turns away a score that is not a finite number', () => {
+    for (const score of ['0.9', 'abc', '', null, undefined, true, [0.9], {}, NaN, Infinity]) {
+      const odd = { ...verdict, score } as unknown as RecaptchaVerdict;
+
+      assert.equal(isAcceptedVisitor(odd), false, `score ${JSON.stringify(score)} (${typeof score})`);
+    }
+  });
+
+  it('turns away a success that is not exactly true', () => {
+    for (const success of ['true', 'false', 1, {}, [], null, undefined]) {
+      const odd = { ...verdict, success } as unknown as RecaptchaVerdict;
+
+      assert.equal(isAcceptedVisitor(odd), false, `success ${JSON.stringify(success)}`);
+    }
   });
 });
 
@@ -59,11 +70,23 @@ describe('verifyRecaptcha', () => {
     assert.equal(await request.text(), 'secret=placeholder&response=a%26b%3Dc');
   });
 
+  it('logs nothing of the error codes when they are not a list', async () => {
+    for (const codes of ['visitor-token', { code: 'visitor-token' }, 7, null]) {
+      fakeServices({ verify: { body: { 'success': false, 'error-codes': codes } } });
+      const logs = captureLogs();
+
+      assert.equal(await verifyRecaptcha('visitor-token'), false);
+      assert.deepEqual(logs.map(({ line }) => line), ['[ \'reCAPTCHA verification failed:\', \'no error codes\' ]']);
+    }
+  });
+
   it('logs why a visitor was turned away, and never the token', async () => {
     const cases = [
       { body: { 'success': false, 'error-codes': ['bad-request'] }, reasons: ['bad-request'] },
-      { body: { ...verdict, action: 'login' }, reasons: ['action: \'login\'', 'score: 0.9'] },
-      { body: { ...verdict, score: 0.4 }, reasons: ['action: \'contact\'', 'score: 0.4'] },
+      { body: { ...verdict, action: 'login' }, reasons: ['isContactAction: false', 'score: 0.9'] },
+      { body: { ...verdict, score: '0.9' }, reasons: ['isContactAction: true', 'score: \'string\''] },
+      { body: { 'success': false, 'error-codes': ['new-code'] }, reasons: ['unlisted'] },
+      { body: { ...verdict, score: 0.4 }, reasons: ['isContactAction: true', 'score: 0.4'] },
     ];
 
     for (const { body, reasons } of cases) {

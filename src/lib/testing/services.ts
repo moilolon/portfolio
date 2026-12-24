@@ -41,6 +41,8 @@ Object.assign(process.env, {
   RECAPTCHA_SECRET_KEY: 'placeholder',
   NOTIFICATION_EMAIL: 'owner@example.com',
 });
+// With it, the client of Resend writes lines of its own
+delete process.env.RESEND_DEBUG;
 
 export interface ServiceCall {
   // The method and where it goes, with its query decoded: 'PATCH /rest/v1/…?id=eq.1'
@@ -48,8 +50,26 @@ export interface ServiceCall {
   body: unknown;
 }
 
-// What a service answers. An Error stands for a service that cannot be reached.
-export type ServiceAnswer = { status?: number; body: unknown } | Error;
+// What a service answers: a body sent as JSON, or a raw text. An Error stands for a service that
+// cannot be reached.
+export type ServiceAnswer = { status?: number; body: unknown } | { status?: number; raw: string } | Error;
+
+// Every way a service can fail while quoting what the visitor wrote: refused as Postgres and as
+// Resend do, with an answer that is not JSON, and with no answer at all
+export function failuresQuoting(quote: string): ServiceAnswer[] {
+  return [
+    {
+      status: 400,
+      body: { code: '23514', message: quote, details: `Failing row contains (${quote}).`, hint: quote },
+    },
+    { status: 422, body: { statusCode: 422, name: 'validation_error', message: quote } },
+    // Even in the fields that should hold an identifier
+    { status: 422, body: { statusCode: quote, name: quote, code: quote, message: quote } },
+    { status: 502, raw: quote },
+    { status: 200, raw: quote },
+    new TypeError(quote, { cause: Object.assign(new Error(quote), { code: 'ECONNRESET' }) }),
+  ];
+}
 
 export interface ServiceAnswers {
   verify: ServiceAnswer;
@@ -113,9 +133,9 @@ export function fakeServices(answers: Partial<ServiceAnswers> = {}): ServiceCall
     if (answer instanceof Error) {
       throw answer;
     }
-    const { status = 200, body } = answer;
-    return new Response(body === null ? null : JSON.stringify(body), {
-      status,
+    const text = 'raw' in answer ? answer.raw : answer.body === null ? null : JSON.stringify(answer.body);
+    return new Response(text, {
+      status: answer.status ?? 200,
       headers: { 'Content-Type': 'application/json' },
     });
   };
@@ -130,12 +150,17 @@ export interface Log {
   line: string;
 }
 
-// Silences the console and returns what is written to it from then on
+// How Node opens its own warnings, which reach the same console: '(node:1234) Warning: …'
+const NODE_WARNING = /^\(node:\d+\) /;
+
+// Silences the console and returns what the site writes to it from then on
 export function captureLogs(): Log[] {
   const logs: Log[] = [];
   for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const) {
     mock.method(console, method, (...values: unknown[]) => {
-      logs.push({ title: values[0], line: inspect(values, { depth: Infinity }) });
+      if (!NODE_WARNING.test(String(values[0]))) {
+        logs.push({ title: values[0], line: inspect(values, { depth: Infinity }) });
+      }
     });
   }
   return logs;

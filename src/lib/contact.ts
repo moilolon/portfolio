@@ -31,6 +31,33 @@ export const CONTACT_HONEYPOT_FIELD = 'contact_reference';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// What would turn an address into something else for a mail program: the signs that separate
+// addresses (, ; :), those around a name, a comment or a literal (< > " ( ) [ ] \), and the start
+// of a piece of encoded text (=?), which could hide any of them
+const ADDRESS_BREAKERS = /[,;:<>"()[\]\\]|=\?/;
+
+// Characters nobody sees: controls, marks that reverse the text, halves of a character. Not the
+// two joiners (U+200C, U+200D), which some languages need to write a name.
+const HIDDEN_CHARACTERS = /[\p{Cc}\p{Cs}]|(?![\u200c\u200d])\p{Cf}/u;
+
+// From the first character of an address to the last one that can be seen. What is left out came
+// with a copy and paste: the spaces and the invisible characters at both ends, joiners included.
+// It looks for what to keep, since looking for the end to remove takes too long on a long text.
+const ADDRESS_WITHOUT_ENDS = /[^\s\p{Cc}\p{Cf}](?:[^]*[^\s\p{Cc}\p{Cf}])?/u;
+
+const trimAddress = (value: string) => ADDRESS_WITHOUT_ENDS.exec(value)?.[0] ?? '';
+
+// Whether a text is a single email address, safe as the reply address of an email
+export function isEmailAddress(value: string): boolean {
+  // Some programs read the wide and small forms (，﹐＠) as the plain signs, so those count too
+  const plain = value.normalize('NFKD');
+
+  return EMAIL_PATTERN.test(value)
+    && !HIDDEN_CHARACTERS.test(value)
+    && !ADDRESS_BREAKERS.test(plain)
+    && plain.split('@').length === 2;
+}
+
 const clean = (field: ContactField, value: unknown): string => {
   if (typeof value !== 'string') {
     return '';
@@ -40,7 +67,7 @@ const clean = (field: ContactField, value: unknown): string => {
   }
   // Single-line fields: no line breaks, so they are safe in the email subject
   const singleLine = value.replace(/\s+/g, ' ').trim();
-  return field === 'email' ? singleLine.toLowerCase() : singleLine;
+  return field === 'email' ? trimAddress(singleLine).toLowerCase() : singleLine;
 };
 
 export function validateContact(input: unknown): { data: ContactData; errors: ContactErrors; valid: boolean } {
@@ -57,7 +84,7 @@ export function validateContact(input: unknown): { data: ContactData; errors: Co
       errors[field] = 'required';
     } else if (value.length > CONTACT_LIMITS[field]) {
       errors[field] = 'tooLong';
-    } else if (field === 'email' && !EMAIL_PATTERN.test(value)) {
+    } else if (field === 'email' && !isEmailAddress(value)) {
       errors[field] = 'invalidEmail';
     }
   }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sendContactNotification } from '@/lib/resend/contact';
 import { recordDelivery, saveContactMessage } from '@/lib/supabase/contact-messages';
 import { deliverMessage } from '@/lib/contact-delivery';
+import { summarizeError } from '@/lib/error-summary';
 import { CONTACT_HONEYPOT_FIELD, validateContact, type ContactApiError, type ContactErrors } from '@/lib/contact';
 import { verifyRecaptcha } from '@/lib/recaptcha/verify';
 
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    console.error('Contact form error:', error);
+    console.error('Contact form error:', summarizeError(error));
     return reject('internal', 500);
   }
 }

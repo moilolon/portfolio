@@ -1,4 +1,4 @@
-import { captureLogs, fakeServices, type ServiceAnswers } from '../../../../lib/testing/services.ts';
+import { captureLogs, failuresQuoting, fakeServices, type ServiceAnswers } from '../../../../lib/testing/services.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 
@@ -23,6 +23,7 @@ async function run(answers?: Partial<ServiceAnswers>, authorization = 'Bearer se
     answer: await response.json(),
     calls,
     logs: logs.map(({ title }) => title),
+    lines: logs.map(({ line }) => line),
   };
 }
 
@@ -104,5 +105,48 @@ describe('GET /api/cron/contact', () => {
     assert.deepEqual(answer, { error: 'Internal server error' });
     assert.equal(calls.length, 1);
     assert.deepEqual(logs, ['Contact cron error:']);
+  });
+
+  // run() checks each line of the log
+  it('keeps the visitors out of the logs when the error of a service quotes them', async () => {
+    // The client waits and asks again when a read gets no answer: without the wait here
+    mock.method(globalThis, 'setTimeout', (callback: () => void) => setImmediate(callback));
+    const select = { body: [{ id: 'a', attempts: 0, ...message }] };
+    const quote = Object.values(message).join(', ');
+
+    for (const service of ['select', 'email', 'update'] as const) {
+      for (const failure of failuresQuoting(quote)) {
+        const { logs } = await run({ select, [service]: failure });
+
+        // An update is not read when it succeeds
+        if (service !== 'update' || failure instanceof Error || failure.status !== 200) {
+          assert.equal(logs.length, 1, `${service}: ${logs}`);
+        }
+      }
+    }
+  });
+
+  it('logs what identifies each failure', async () => {
+    const [refusedRow] = failuresQuoting('');
+    const select = { body: [{ id: 'row-id', attempts: 0, ...message }] };
+
+    const read = await run({ select: refusedRow });
+    assert.match(read.lines[0], /23514/);
+    assert.match(read.lines[0], /400/);
+    // Only the summary: not even the message of our own error
+    assert.doesNotMatch(read.lines[0], /could not be read/);
+
+    const update = await run({ select, update: refusedRow });
+    assert.match(update.lines[0], /row-id/);
+    assert.match(update.lines[0], /23514/);
+  });
+
+  it('sends without a reply address a stored message whose address is not a single one', async () => {
+    const { answer, calls } = await run({
+      select: { body: [{ id: 'a', attempts: 0, ...message, email: 'a,b@evil.test' }] },
+    });
+
+    assert.deepEqual(answer, { retried: 1, sent: 1 });
+    assert.ok(!('reply_to' in (calls[1].body as object)));
   });
 });

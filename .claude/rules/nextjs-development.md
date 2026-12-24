@@ -116,12 +116,19 @@ component, or it ships to the browser.
   `NextResponse.json(...)` and an explicit status.
 - Validate input before any side effect; verify reCAPTCHA server-side with
   `RECAPTCHA_SECRET_KEY`. The key is v3: check `success`, the `action`
-  (`RECAPTCHA_CONTACT_ACTION`) and the `score` (≥ 0.5), as `src/lib/recaptcha/verify.ts` does.
+  (`RECAPTCHA_CONTACT_ACTION`) and the `score` (a finite number, ≥ 0.5), as
+  `src/lib/recaptcha/verify.ts` does.
 - Server secrets (their names are in `file-management.md`) are read only here, never in a client
   component.
-- Log the error server-side, return a generic message to the client.
+- Log the error server-side, return a generic message to the client. Never log an error whole, nor
+  its message: Postgres repeats the row it refuses, with what the visitor wrote. Log
+  `summarizeError()` (`src/lib/error-summary.ts`): name, code and status, plus the id of the row.
+- `RESEND_DEBUG` must never be `true` where real messages pass (production, and the previews, which
+  carry its keys): the Resend client then logs its errors whole, and the code cannot turn it off.
 - Contact input is validated with `validateContact()` on both sides, and every visitor value is
-  escaped before it goes into the HTML of an email (`src/lib/resend/contact-email.ts`).
+  escaped before it goes into the HTML of an email (`src/lib/resend/contact-email.ts`). What
+  counts as one email address is `isEmailAddress()` in `src/lib/contact.ts`, which also decides
+  whether an email gets a reply address.
 - The rate limit of `/api/contact` is a Vercel Firewall rule (`Rate limit contact form`: 5 POST
   per minute per IP, 429), not code: it stops abuse before the function runs. Change it with
   `vercel firewall rules`, not in the route.

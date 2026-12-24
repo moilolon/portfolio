@@ -15,14 +15,46 @@ export type RecaptchaVerdict = {
 // Minimum reCAPTCHA v3 score accepted (0.5 is moderate confidence)
 const RECAPTCHA_MIN_SCORE = 0.5;
 
-// The token must be valid, come from the contact form and look human enough
+// The error codes Google documents. Only these are logged.
+const RECAPTCHA_ERROR_CODES = [
+  'missing-input-secret',
+  'invalid-input-secret',
+  'missing-input-response',
+  'invalid-input-response',
+  'bad-request',
+  'timeout-or-duplicate',
+];
+
+const isContactAction = (verdict: RecaptchaVerdict) => verdict.action === RECAPTCHA_CONTACT_ACTION;
+
+// The token must be valid, come from the contact form and look human enough. The types say what
+// Google documents, and the answer is checked against them: anything else is turned away.
 export function isAcceptedVisitor(verdict: RecaptchaVerdict): boolean {
-  if (!verdict.success || verdict.action !== RECAPTCHA_CONTACT_ACTION) {
-    return false;
+  const { success, score } = verdict;
+  return success === true
+    && isContactAction(verdict)
+    && typeof score === 'number'
+    && Number.isFinite(score)
+    && score >= RECAPTCHA_MIN_SCORE;
+}
+
+// Why a visitor was turned away. The browser chooses the action, and the answer could repeat the
+// token, so no text of the verdict is logged as it comes.
+function logRejection(verdict: RecaptchaVerdict) {
+  if (verdict.success === true) {
+    console.error('reCAPTCHA rejected:', {
+      isContactAction: isContactAction(verdict),
+      score: typeof verdict.score === 'number' ? verdict.score : typeof verdict.score,
+    });
+    return;
   }
-  // Not the same as `>=`: a score that cannot be read as a number ('abc'), which Google does not
-  // document, is never below the minimum, so it is accepted. Turning it away would be a bugfix.
-  return !((verdict.score ?? 0) < RECAPTCHA_MIN_SCORE);
+  const codes: unknown = verdict['error-codes'];
+  console.error(
+    'reCAPTCHA verification failed:',
+    Array.isArray(codes)
+      ? codes.map((code) => (RECAPTCHA_ERROR_CODES.includes(code) ? code : 'unlisted'))
+      : 'no error codes',
+  );
 }
 
 // Whether the visitor who brings this token may send a message. It throws when Google cannot be
@@ -49,10 +81,6 @@ export async function verifyRecaptcha(token: string): Promise<boolean> {
     return true;
   }
 
-  if (verdict.success) {
-    console.error('reCAPTCHA rejected:', { action: verdict.action, score: verdict.score });
-  } else {
-    console.error('reCAPTCHA verification failed:', verdict['error-codes']);
-  }
+  logRejection(verdict);
   return false;
 }

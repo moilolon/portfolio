@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sendContactNotification } from '@/lib/resend/contact';
 import { findUnsentMessages, recordDelivery } from '@/lib/supabase/contact-messages';
 import { retryUnsentMessages } from '@/lib/contact-delivery';
+import { summarizeError } from '@/lib/error-summary';
 
 // Called once a day by Vercel Cron (vercel.json): retries the notifications
 // of the contact messages that were not sent.
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
-    console.error('Contact cron error:', error);
+    console.error('Contact cron error:', summarizeError(error));
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
