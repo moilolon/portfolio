@@ -80,7 +80,7 @@ component, or it ships to the browser.
 - Props typed with an `interface <Name>Props` next to the component; shared content types go
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
-  browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
+  browser APIs — today: Html, Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
   ContactForm, Field, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
@@ -111,7 +111,9 @@ component, or it ships to the browser.
 - The theme is `<html data-theme="light|dark">`: the inline script in `src/lib/theme.ts` sets it
   before paint from the cookie shared with the other moilolon.com sites (`moilolon-theme`),
   the saved choice (`localStorage.theme`) or `prefers-color-scheme`, and `ThemeToggle` switches
-  it and saves it with `saveTheme()`. The CSS variables in `globals.css` and the `dark:` variant
+  it and saves it with `saveTheme()`. Another language mounts `<html>` again, and React removes the
+  attributes it did not write: `layouts/Html` keeps the theme, and any other attribute that a script
+  writes there needs its prop in it too. The CSS variables in `globals.css` and the `dark:` variant
   (`@custom-variant dark`) follow it; every new color needs its dark counterpart.
 - Cards use `bg-card` plus `dark:border dark:border-border` (shadows are invisible in dark).
   Technology colors may be CSS variables (`var(--foreground)`), so tint them with `tint()`
