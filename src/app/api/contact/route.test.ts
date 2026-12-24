@@ -148,17 +148,14 @@ describe('POST /api/contact', () => {
 
   // Not expected from the table of today: its id is never null
   it('sends no email when the save succeeds without a row or without its id', async () => {
-    const withoutRow = await post(form, { insert: { status: 201, body: null } });
+    for (const body of [null, { id: null }]) {
+      const { status, answer, requests, logs } = await post(form, { insert: { status: 201, body } });
 
-    assert.equal(withoutRow.status, 500);
-    assert.deepEqual(withoutRow.answer, { error: 'internal' });
-    assert.deepEqual(withoutRow.requests, [VERIFY, INSERT]);
-
-    const withoutId = await post(form, { insert: { status: 201, body: { id: null } } });
-
-    assert.equal(withoutId.status, 500);
-    assert.deepEqual(withoutId.answer, { error: 'store_failed' });
-    assert.deepEqual(withoutId.requests, [VERIFY, INSERT]);
+      assert.equal(status, 500);
+      assert.deepEqual(answer, { error: 'store_failed' });
+      assert.deepEqual(requests, [VERIFY, INSERT]);
+      assert.deepEqual(logs, ['Supabase error:']);
+    }
   });
 
   it('answers 200 when only recording the delivery fails', async () => {

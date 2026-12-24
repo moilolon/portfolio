@@ -50,6 +50,11 @@ export async function saveContactMessage(message: ContactData): Promise<string |
     console.error('Supabase error:', error);
     return null;
   }
+  // Not expected, whatever the types say: without its id, the delivery could not be recorded
+  if (!data?.id) {
+    console.error('Supabase error:', 'the save returned no id');
+    return null;
+  }
   return data.id;
 }
 
