@@ -8,12 +8,29 @@ const buttonOf = (html: string) => html.match(/<button[^>]*>/)?.[0] ?? '';
 
 describe('FormFooter', () => {
   it('ties the failure to the button, which can be pressed again', () => {
-    const html = draw(FormFooter, { isSending: false, offeredEmail: 'owner@example.com' });
+    const html = draw(FormFooter, { isSending: false, undelivered: { reason: 'tooMany', email: 'owner@example.com' } });
     const [, id, text] = html.match(/<p id="([^"]*)" role="alert"[^>]*>(.*?)<\/p>/) ?? [];
 
-    assert.match(text, /^Your message could not be sent from here\..*<a href="mailto:owner@example\.com"/);
+    assert.match(text, /Your message could not be sent from here\..*<a href="mailto:owner@example\.com"/);
     assert.match(buttonOf(html), new RegExp(` aria-describedby="${id}"`));
     assert.doesNotMatch(buttonOf(html), / disabled=/);
+  });
+
+  it('says the reason once, before the email, and only where the notice that says it is not shown', () => {
+    for (const [reason, sentence] of [
+      ['tooMany', 'Too many messages. Please try again in a minute.'],
+      ['captchaUnavailable', 'The anti-spam check could not load.'],
+      ['captchaFailed', 'The anti-spam check did not pass. Please try again.'],
+      ['genericError', 'Something went wrong. Please try again in a moment.'],
+    ] as const) {
+      const html = draw(FormFooter, { isSending: false, undelivered: { reason, email: 'owner@example.com' } });
+      const [, classes, said] = html.match(/<p [^>]*role="alert"[^>]*><span class="([^"]*)">(.*?) <\/span>Your message/) ?? [];
+
+      assert.equal(said, sentence);
+      assert.equal(classes, 'sm:hidden');
+      assert.equal(html.split(sentence).length, 2, 'said once');
+      assert.equal(html.match(/role="alert"/g)?.length, 1);
+    }
   });
 
   it('asks to check the fields only where the notice that says it is not shown', () => {

@@ -98,7 +98,7 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
 
       <FormFooter
         isSending={isSending}
-        offeredEmail={offerEmail ? contactEmail : undefined}
+        undelivered={offerEmail ? { reason: notice.message, email: contactEmail } : undefined}
         asksToCheckFields={asksToCheckFields(state)}
       />
 

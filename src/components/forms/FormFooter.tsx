@@ -2,11 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { LoadingSpinnerIcon } from '@/components/icons/forms';
+import type { ContactOutcome } from '@/lib/contact-outcome';
 
 interface FormFooterProps {
   isSending: boolean;
-  // The address to write to, when the message could not be sent from here
-  offeredEmail?: string;
+  // Why the message could not be sent from here, and the address to write to instead
+  undelivered?: { reason: ContactOutcome['message']; email: string };
   // Whether the server found something to correct in the fields
   asksToCheckFields?: boolean;
 }
@@ -17,31 +18,31 @@ const linkClass = 'text-blue-500 hover:text-blue-600';
 
 // The end of the contact form: what to do when it cannot be sent, its button and the note of
 // reCAPTCHA. The failure describes the button, as the error of a field describes the field.
-export default function FormFooter({ isSending, offeredEmail, asksToCheckFields }: FormFooterProps) {
+export default function FormFooter({ isSending, undelivered, asksToCheckFields }: FormFooterProps) {
   const t = useTranslations('contact');
 
   return (
     <>
-      {offeredEmail && (
+      {/* From `sm` up the notice says the reason, and what to check */}
+      {undelivered && (
         <p id={FAILURE_ID} role="alert" className={failureClass}>
+          <span className="sm:hidden">{`${t(undelivered.reason)} `}</span>
           {t.rich('fallback', {
             email: () => (
-              <a href={`mailto:${offeredEmail}`} className={`font-medium ${linkClass}`}>
-                {offeredEmail}
+              <a href={`mailto:${undelivered.email}`} className={`font-medium ${linkClass}`}>
+                {undelivered.email}
               </a>
             ),
           })}
         </p>
       )}
-
-      {/* From `sm` up the notice says it */}
       {asksToCheckFields && <p role="alert" className={`sm:hidden ${failureClass}`}>{t('checkFields')}</p>}
 
       <div>
         <button
           type="submit"
           disabled={isSending}
-          aria-describedby={offeredEmail ? FAILURE_ID : undefined}
+          aria-describedby={undelivered ? FAILURE_ID : undefined}
           className="inline-flex w-full justify-center py-2.5 px-6 border border-transparent shadow-sm text-sm font-medium rounded-full text-background bg-foreground hover:bg-foreground/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-card focus:ring-foreground disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200"
         >
           {isSending ? (
