@@ -1,23 +1,62 @@
 import { captureLogs } from './testing/services.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 
 process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY = 'site-key';
-const { sendContactMessage } = await import('./contact-request.ts');
+const { prepareContactRequest, sendContactMessage } = await import('./contact-request.ts');
 
 const message = { name: 'Ada', email: 'ada@example.com', subject: 'Hello', message: 'Hi there' };
 
+interface Script {
+  src: string;
+  onload: () => void;
+  onerror: () => void;
+}
+
 // The part of the browser that loads the script of reCAPTCHA, which here answers at once
+const appendScript = mock.fn((script: Script) => script.onload());
 const execute = mock.fn(async (): Promise<string> => 'visitor-token');
 Object.assign(globalThis, {
   window: { grecaptcha: { ready: (callback: () => void) => callback(), execute } },
   document: {
     createElement: () => ({}),
-    head: { appendChild: (script: { onload: () => void }) => script.onload() },
+    head: { appendChild: appendScript },
   },
 });
 
 const answerWith = (answer: () => Promise<Response>) => mock.method(globalThis, 'fetch', answer);
+
+// First, because a script that has loaded is kept for every request after it
+describe('prepareContactRequest', () => {
+  beforeEach(() => {
+    mock.restoreAll();
+    appendScript.mock.resetCalls();
+  });
+
+  it('logs a script that cannot load, and lets the next request try again', async () => {
+    const logs = captureLogs();
+    appendScript.mock.mockImplementationOnce((script) => queueMicrotask(script.onerror));
+
+    prepareContactRequest();
+    await setImmediate();
+
+    assert.equal(logs.length, 1);
+    assert.match(logs[0].line, /reCAPTCHA failed to load/);
+  });
+
+  it('loads the script ahead, so that sending does not wait for it', async () => {
+    answerWith(async () => Response.json({ success: true }));
+
+    prepareContactRequest();
+    assert.deepEqual(appendScript.mock.calls.map((call) => call.arguments[0].src), [
+      'https://www.google.com/recaptcha/api.js?render=site-key',
+    ]);
+
+    await sendContactMessage(message, '');
+    assert.equal(appendScript.mock.callCount(), 1);
+  });
+});
 
 describe('sendContactMessage', () => {
   beforeEach(() => {

@@ -50,7 +50,8 @@ component, or it ships to the browser.
   language; section anchors are plain `<a href="#id">`.
 - The contact API answers with codes (`ContactApiError`, `ContactErrorCode` in
   `src/lib/contact.ts`), never with text: the form translates them.
-  A new `ContactApiError` needs its line in `src/lib/contact-outcome.ts`, or the build fails.
+  A new `ContactApiError` needs its line in `src/lib/contact-outcome.ts` and in its test, or the
+  build fails.
 
 ## The CV
 
@@ -145,10 +146,11 @@ component, or it ships to the browser.
 - A test file sits next to what it tests and imports it with its extension
   (`./contact.ts`), which Node requires. For that reason it can only reach modules without
   `@/` imports or JSX: keep the logic worth testing in plain `.ts` files.
-- The contact form's modules in `src/lib/` and its routes are the exception. Their tests import
-  `src/lib/testing/services.ts` first, which resolves `@/` and `server-only` and answers for
-  Supabase, Resend and Google, and then load the module with `await import()`. A test there
-  reads the real requests and the logs, and none of the requests leaves the machine.
+- The exception are the routes of the contact form and the modules behind it that use `@/` or
+  `server-only` (`contact.ts` does not). Their tests import `src/lib/testing/services.ts` first,
+  which resolves `@/` and `server-only` and answers for Supabase, Resend and Google, and then load
+  the module with `await import()`. A test there reads the real requests and the logs, and none of
+  the requests leaves the machine.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
 - Logic that lives in a file Node cannot load (the proxy, a component) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.
