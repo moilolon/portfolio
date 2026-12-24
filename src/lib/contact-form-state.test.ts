@@ -151,7 +151,7 @@ describe('the window', () => {
 
   it('closes two seconds after the message is sent, and not after a failure', () => {
     assert.equal(sent.closesIn, 2000);
-    assert.equal(hideNotice(sent).closesIn, 2000);
+    assert.equal(hideNotice(sent, sent.notice.id).closesIn, 2000);
     assert.equal(receiveOutcome(sending, failed).closesIn, null);
     assert.equal(receiveOutcome(sending, invalid).closesIn, null);
   });
@@ -172,13 +172,21 @@ describe('the notice', () => {
 
     assert.deepEqual(first.notice, { id: 1, isVisible: true, message: 'genericError', type: 'error' });
     assert.equal(second.notice.id, 2);
-    assert.equal(receiveOutcome(hideNotice(second), failed).notice.id, 3);
+    assert.equal(receiveOutcome(hideNotice(second, second.notice.id), failed).notice.id, 3);
   });
 
   it('stays the same one while the message is sent, and goes away when its time is over', () => {
     const { notice } = receiveOutcome(sending, failed);
 
     assert.equal(startSending({ ...filled, notice }).notice, notice);
-    assert.deepEqual(hideNotice({ ...filled, notice }).notice, { ...notice, isVisible: false });
+    assert.deepEqual(hideNotice({ ...filled, notice }, notice.id).notice, { ...notice, isVisible: false });
+  });
+
+  it('is not taken away by the one before, whose time ends just as it arrives', () => {
+    const first = receiveOutcome(sending, failed);
+    const second = receiveOutcome(startSending(first), failed);
+
+    assert.equal(hideNotice(second, first.notice.id).notice.isVisible, true);
+    assert.equal(hideNotice(second, second.notice.id).notice.isVisible, false);
   });
 });

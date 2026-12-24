@@ -60,8 +60,9 @@ export function changeField(state: ContactFormState, field: ContactField, value:
   };
 }
 
-// Keys that do not show that a field is being used: Enter in a field only sends, and stays pressed for
-// a moment after sending; the others do nothing alone, and a screen reader is silenced with Control
+// Keys that do not show that a field is being used. Enter sends, and stays pressed for a moment after
+// sending; in the message it writes a new line, which counts as a change of the text. The others do
+// nothing alone, and a screen reader is silenced with Control.
 const IDLE_KEYS = ['Enter', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock'];
 
 // A key pressed in a field. The caret may move, or a space be typed that the browser does not count as
@@ -100,6 +101,7 @@ export function receiveOutcome(state: ContactFormState, outcome: ContactOutcome)
 export const asksToCheckFields = ({ notice, errors }: ContactFormState): boolean =>
   notice.message === 'checkFields' && Object.values(errors).some(Boolean);
 
-export function hideNotice(state: ContactFormState): ContactFormState {
-  return { ...state, notice: { ...state.notice, isVisible: false } };
+// The notice with that id has had its time. Another one may have arrived meanwhile: it stays.
+export function hideNotice(state: ContactFormState, id: number): ContactFormState {
+  return state.notice.id === id ? { ...state, notice: { ...state.notice, isVisible: false } } : state;
 }

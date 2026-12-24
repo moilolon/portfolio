@@ -107,7 +107,7 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
           key={notice.id}
           message={t(notice.message)}
           type={notice.type}
-          onClose={() => setState(hideNotice)}
+          onClose={() => setState((current) => hideNotice(current, notice.id))}
         />
       )}
     </form>
