@@ -1,37 +1,10 @@
-import { registerHooks } from 'node:module';
-import { existsSync } from 'node:fs';
 import { mock } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { inspect } from 'node:util';
+import './modules.ts';
 
-// Only for the tests: lets Node load the server modules, and answers for the services they call,
+// Only for the tests: answers for the services that the server modules call,
 // so that a test reads the real requests of the real clients and none of them leaves the machine.
 // Import it first, and load the module under test afterwards with `await import()`.
-
-const SRC = new URL('../../', import.meta.url);
-
-// What Next.js resolves by itself and Node does not: the `@/` alias, imports without extension
-// and `server-only`, which has nothing to do outside a build
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === 'server-only') {
-      return { url: 'data:text/javascript,', format: 'module', shortCircuit: true };
-    }
-    if (specifier === 'next/server') {
-      return nextResolve('next/server.js', context);
-    }
-    const isOurs = specifier.startsWith('@/')
-      || (specifier.startsWith('.') && context.parentURL?.startsWith(SRC.href));
-    if (isOurs) {
-      const url = specifier.startsWith('@/')
-        ? new URL(specifier.slice(2), SRC)
-        : new URL(specifier, context.parentURL);
-      const source = new URL(`${url.href}.ts`);
-      return nextResolve(existsSync(fileURLToPath(source)) ? source.href : url.href, context);
-    }
-    return nextResolve(specifier, context);
-  },
-});
 
 // The clients are created when their module loads. Set here, so a real key never gets in.
 Object.assign(process.env, {

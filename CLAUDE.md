@@ -49,7 +49,7 @@ src/
 ├── components/
 │   ├── layouts/Navbar.tsx    # site switcher (<moilolon-nav>), section links, Contact button, theme toggle, account button (<moilolon-account>)
 │   ├── sections/             # Information (with QuickLinks), Technologies, Experience, Projects, Training, AboutMe; the three
-│   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid)
+│   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
 │   ├── modals/ContactModal.tsx
 │   ├── forms/ContactForm.tsx
 │   ├── ui/                   # Modal, Toast, ThemeToggle, LanguageSwitcher
@@ -66,13 +66,15 @@ src/
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
+│   ├── project-filters.ts    # the technology filters of the projects: their ranking, which are on screen, which projects each leaves
 │   ├── supabase/             # server only: client.ts (secret key), contact-messages.ts (the only file that names the table)
 │   ├── resend/               # client.ts, contact.ts (sends the notification), contact-email.ts (its subject, text and HTML, escaped)
 │   ├── recaptcha.ts          # browser: reCAPTCHA v3 loader + action name shared with the API
 │   ├── recaptcha/verify.ts   # server only: asks Google about the token and decides (action and score)
 │   ├── cv/CvDocument.tsx     # the layout of the CV as a PDF (server only)
 │   ├── lang.ts               # the language cookie shared with the other moilolon.com sites
-│   ├── testing/services.ts   # tests only: loads the server modules in Node, with stand-ins of the services
+│   ├── testing/              # tests only: modules.ts (loads the site's modules in Node), services.ts (stand-ins of the services),
+│   │                         #   components.ts (draws a component to HTML)
 │   ├── site.ts               # SITE_URL, the base of every absolute URL
 │   ├── theme.ts              # inline script that sets <html data-theme> before paint
 │   └── colors.ts             # tint() for technology chip backgrounds
