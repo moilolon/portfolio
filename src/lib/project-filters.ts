@@ -1,11 +1,11 @@
 import type { Project } from '@/types/projects';
-import type { Technology, TechnologyCategory } from '@/types/technologies';
+import type { TechnologyCategory, TechnologyLabel } from '@/types/technologies';
 
 // The technology filters of the projects: which ones are offered, in which order, and which
 // projects each one leaves.
 
 // `quick`: shown from the start; the others wait behind "Show all"
-export type TechnologyFilter = Pick<Technology, 'name' | 'color'> & { count: number; quick: boolean };
+export type TechnologyFilter = TechnologyLabel & { count: number; quick: boolean };
 
 // The most quick filters there can be
 export const QUICK_FILTERS = 6;

@@ -1,4 +1,4 @@
-import type { Technology } from '@/types/technologies';
+import type { TechnologyLabel } from '@/types/technologies';
 import { tint } from '@/lib/colors';
 
 const variantClasses = {
@@ -9,7 +9,7 @@ const variantClasses = {
 };
 
 interface TechnologyChipProps {
-  technology: Pick<Technology, 'name' | 'color'>;
+  technology: TechnologyLabel;
   variant: keyof typeof variantClasses;
 }
 

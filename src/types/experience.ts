@@ -1,6 +1,4 @@
-import type { Technology } from './technologies';
-
-export type ExperienceTechnology = Pick<Technology, 'name' | 'color'>;
+import type { TechnologyLabel } from './technologies';
 
 export type Experience = {
   company: string;
@@ -10,5 +8,5 @@ export type Experience = {
   period: string;
   description: string;
   highlights: string[];
-  technologies: ExperienceTechnology[];
+  technologies: TechnologyLabel[];
 };

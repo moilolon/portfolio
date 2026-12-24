@@ -1,4 +1,4 @@
-import type { Technology } from './technologies';
+import type { TechnologyLabel } from './technologies';
 
 export type ProjectLinks = {
   github?: string;
@@ -10,7 +10,7 @@ export type Project = {
   owner: string;
   summary: string;
   highlights: string[];
-  technologies: Technology[];
+  technologies: TechnologyLabel[];
   image: string;
   links: ProjectLinks;
 };
