@@ -7,6 +7,9 @@ const { default: QuickLinks } = await import('../../../components/sections/Quick
 const { getPersonalInfo } = await import('../../../lib/constants/information.ts');
 const { generateStaticParams, GET } = await import('./route.tsx');
 
+const answerTo = (file: string) =>
+  GET(new Request(`http://localhost/cv/${file}`), { params: Promise.resolve({ file }) });
+
 describe('the address of the CV', () => {
   it('leads the Resume button to the file of its language', () => {
     const links = LOCALES.map((locale) =>
@@ -22,8 +25,15 @@ describe('the address of the CV', () => {
     ]);
   });
 
+  it('has the PDF of each language', async () => {
+    for (const file of ['curriculum_en.pdf', 'curriculum_es.pdf']) {
+      const answer = await answerTo(file);
+      assert.equal(answer.status, 200, file);
+      assert.equal(answer.headers.get('Content-Type'), 'application/pdf', file);
+    }
+  });
+
   it('has nothing under another name', async () => {
-    const answer = await GET(new Request('http://localhost/cv/other.pdf'), { params: Promise.resolve({ file: 'other.pdf' }) });
-    assert.equal(answer.status, 404);
+    assert.equal((await answerTo('other.pdf')).status, 404);
   });
 });
