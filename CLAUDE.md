@@ -53,7 +53,7 @@ src/
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
 │   ├── modals/ContactModal.tsx
 │   ├── forms/                # ContactForm (its markup and effects), Field (label, control and error of each field), FormFooter (failure, button, note of reCAPTCHA)
-│   ├── ui/                   # Section (the frame of a section), TechnologyChip, Modal, Toast (its timer) and ToastMessage (its look), ThemeToggle, LanguageSwitcher
+│   ├── ui/                   # Section (the frame of a section), TechnologyChip, Modal, Portal (draws over the page), Toast (its timer) and ToastMessage (its look), ThemeToggle, LanguageSwitcher
 │   └── icons/<section>/      # SVG icon components, re-exported by an index.ts per folder
 ├── i18n/                     # next-intl: routing (locales), request (loads the messages), navigation (Link, router)
 ├── messages/                 # the INTERFACE texts, en.json and es.json: menu, headings, form, errors
@@ -68,7 +68,8 @@ src/
 │   ├── contact-request.ts    # browser: sends the contact form, with its reCAPTCHA token
 │   ├── contact-outcome.ts    # what the visitor is told for each answer to the contact form
 │   ├── contact-form-state.ts # what the contact form shows and how each step changes it, pure
-│   ├── contact-form-focus.ts # moves the focus to where a failure of the contact form is read
+│   ├── contact-form-view.ts  # what each part of the contact form receives for a state, pure
+│   ├── contact-form-focus.ts # moves the focus to where a failure of the contact form is read, and keeps it in view with what to do
 │   ├── contact-form-close.ts # closes the window of the contact form once the message is sent
 │   ├── focus.ts              # when the page may move the focus, and which button gets it back from a window
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote

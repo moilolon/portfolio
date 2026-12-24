@@ -8,16 +8,8 @@ import FormFooter from '@/components/forms/FormFooter';
 import { CONTACT_HONEYPOT_FIELD, validateContact } from '@/lib/contact';
 import { closeAfter } from '@/lib/contact-form-close';
 import { focusFailure } from '@/lib/contact-form-focus';
-import {
-  asksToCheckFields,
-  changeField,
-  hideNotice,
-  INITIAL_STATE,
-  pressKey,
-  receiveOutcome,
-  refuse,
-  startSending,
-} from '@/lib/contact-form-state';
+import { INITIAL_STATE, receiveOutcome, refuse, startSending } from '@/lib/contact-form-state';
+import { viewField, viewFooter, viewNotice } from '@/lib/contact-form-view';
 import { prepareContactRequest, sendContactMessage } from '@/lib/contact-request';
 import { EmailIcon, MessageIcon, UserIcon } from '@/components/icons/forms';
 
@@ -38,7 +30,8 @@ const FIELDS: FieldDefinition[] = [
 export default function ContactForm({ contactEmail, onSuccess }: ContactFormProps) {
   const t = useTranslations('contact');
   const [state, setState] = useState(INITIAL_STATE);
-  const { values, errors, isSending, offerEmail, notice, focusOn, closesIn } = state;
+  const { values, focusOn, closesIn } = state;
+  const notice = viewNotice(state, setState);
   const [honeypot, setHoneypot] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
   // What had the focus when the message was sent
@@ -71,15 +64,7 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6 max-w-md mx-auto">
       {FIELDS.map(({ field, control }) => (
-        <Field
-          key={field}
-          field={field}
-          control={control}
-          value={values[field]}
-          error={errors[field]}
-          onChange={(value) => setState((current) => changeField(current, field, value))}
-          onKey={(key) => setState((current) => pressKey(current, key))}
-        />
+        <Field key={field} field={field} control={control} {...viewField(state, field, setState)} />
       ))}
 
       {/* Honeypot: hidden from people and assistive technology, bots fill it */}
@@ -96,20 +81,9 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
         />
       </div>
 
-      <FormFooter
-        isSending={isSending}
-        undelivered={offerEmail ? { reason: notice.message, email: contactEmail } : undefined}
-        asksToCheckFields={asksToCheckFields(state)}
-      />
+      <FormFooter {...viewFooter(state, contactEmail)} />
 
-      {notice.isVisible && (
-        <Toast
-          key={notice.id}
-          message={t(notice.message)}
-          type={notice.type}
-          onClose={() => setState((current) => hideNotice(current, notice.id))}
-        />
-      )}
+      {notice && <Toast key={notice.id} message={t(notice.message)} type={notice.type} onClose={notice.onClose} />}
     </form>
   );
 }

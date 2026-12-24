@@ -20,7 +20,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (fonts, analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, where a failure takes the focus in `src/lib/contact-form-focus.ts`, when its window closes in `src/lib/contact-form-close.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, what each of its parts receives in `src/lib/contact-form-view.ts`, where a failure takes the focus in `src/lib/contact-form-focus.ts`, when its window closes in `src/lib/contact-form-close.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -81,7 +81,7 @@ component, or it ships to the browser.
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
   browser APIs — today: Html, Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
-  ContactForm, Field, FormFooter, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
+  ContactForm, Field, FormFooter, ContactModal, Modal, Portal, Toast, ThemeToggle, LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
@@ -99,7 +99,9 @@ component, or it ships to the browser.
   a real dialog (`role="dialog"`, focus kept inside) and `Toast` announces itself (`role="status"`,
   `alert` for errors): a hand-made overlay loses that. `Toast` shows no error
   below `sm`, where it would cover the window it is about: that window also says it, with
-  `role="alert"`, next to where it failed, as `FormFooter` does.
+  `role="alert"`, next to where it failed, as `FormFooter` does. Below `sm` the top of `Modal`, with
+  its close button, stays in view while the rest scrolls (`scroll-pt` keeps what takes the focus from
+  under it: it follows the height of that top).
 - `Modal` is given the buttons that open it (`openers`), one for each width of the page, and when it
   closes the focus goes to the one on screen. Not to what had the focus before: WebKit gives none to
   a button that is clicked, and the page may have changed its width. Each opening draws its children
@@ -109,7 +111,8 @@ component, or it ships to the browser.
   visitor who has gone on to another control or is typing.
 - A form that fails puts the focus where a screen reader reads what went wrong, once it is drawn:
   on the first field with an error, which describes that field, or on the button when no field is
-  wrong, since a disabled button loses the focus.
+  wrong, since a disabled button loses the focus. Nothing of an earlier answer of the server is said
+  again when the form itself refuses the next message.
 - A callback prop used inside an effect goes through `useEffectEvent`, as in `Modal` and `Toast`.
   As a dependency it would run the effect again on every render of the parent, since parents
   pass a new function each time: that is what restarted the countdown of the toast.

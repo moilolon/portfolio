@@ -2,11 +2,14 @@ import '../../lib/testing/recaptcha.ts';
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { call, draw } from '../../lib/testing/components.ts';
+import { call, draw, elementsOf } from '../../lib/testing/components.ts';
 import { CONTACT_LIMITS, type ContactField } from '../../lib/contact.ts';
 
 const { default: ContactForm } = await import('./ContactForm.tsx');
 const { default: Field } = await import('./Field.tsx');
+const { default: FormFooter } = await import('./FormFooter.tsx');
+const { default: Toast } = await import('../ui/Toast.tsx');
+const { INITIAL_STATE, receiveOutcome, startSending } = await import('../../lib/contact-form-state.ts');
 
 const type = (field: ContactField, value: string) =>
   call('onChange', (element) => element.type === Field && element.props.field === field, value);
@@ -92,5 +95,60 @@ describe('ContactForm', () => {
       contact_reference: 'bot',
       recaptchaToken: 'visitor-token',
     }]);
+  });
+});
+
+// The answer itself does not reach the HTML, so the form starts here with the state it leaves
+describe('ContactForm after an answer', () => {
+  const start = { ...INITIAL_STATE };
+  const tooMany = { sent: false, message: 'tooMany', errors: {}, offerEmail: true } as const;
+  const wrongEmail = { sent: false, message: 'checkFields', errors: { email: 'invalidEmail' }, offerEmail: false } as const;
+
+  type Drawn = Parameters<typeof elementsOf>[0];
+  const partsIn = (drawn: Drawn, type: unknown) => elementsOf(drawn).filter((element) => element.type === type);
+  const answered = (outcome: Parameters<typeof receiveOutcome>[1]) =>
+    Object.assign(INITIAL_STATE, receiveOutcome(startSending(start), outcome));
+
+  afterEach(() => Object.assign(INITIAL_STATE, start));
+
+  it('hands the box its reason and the address, or asks to check the fields', () => {
+    answered(tooMany);
+    assert.match(draw(ContactForm, props), /Too many messages\..*mailto:owner@example\.com/);
+
+    answered(wrongEmail);
+    const html = draw(ContactForm, props);
+    assert.match(html, /Please check the highlighted fields/);
+    assert.doesNotMatch(html, /mailto:/);
+  });
+
+  it('says nothing of it below `sm` once the form refuses the next message', () => {
+    for (const outcome of [tooMany, wrongEmail]) {
+      answered(outcome);
+      const html = draw(ContactForm, props, [send]);
+
+      assert.match(html, /Name is required/);
+      assert.doesNotMatch(html, /Too many messages|Please check the highlighted fields/);
+      assert.equal((html.match(/role="alert"/g) ?? []).length, (html.match(/role="alert" class="max-sm:hidden /g) ?? []).length);
+    }
+  });
+
+  it('draws one notice, new for each answer, until its time is over', () => {
+    for (const [outcome, id, expected] of [
+      [tooMany, 4, { message: 'Too many messages. Please try again in a minute.', type: 'error' }],
+      [{ sent: true, message: 'success' }, 9, { message: 'Thank you for your message! I will get back to you soon.', type: 'success' }],
+    ] as const) {
+      answered(outcome);
+      INITIAL_STATE.notice = { ...INITIAL_STATE.notice, id };
+      const seen: Drawn[] = [];
+      const look = (drawn: Drawn) => void seen.push(drawn);
+      draw(ContactForm, props, [look, call('onClose', (element) => element.type === Toast), look]);
+
+      const [first] = partsIn(seen[0], Toast);
+      const { onClose, ...said } = first.props;
+      assert.equal(typeof onClose, 'function');
+      assert.deepEqual(said, expected);
+      assert.match(String(first.key), new RegExp(`${id}$`));
+      assert.deepEqual([partsIn(seen[1], Toast).length, partsIn(seen[1], FormFooter).length], [0, 1]);
+    }
   });
 });

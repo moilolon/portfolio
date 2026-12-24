@@ -2,7 +2,8 @@
 
 import type { ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
-import { CONTACT_LIMITS, type ContactErrorCode, type ContactField } from '@/lib/contact';
+import { CONTACT_LIMITS, type ContactField } from '@/lib/contact';
+import type { FieldView } from '@/lib/contact-form-view';
 
 interface InputControl {
   type: string;
@@ -20,13 +21,7 @@ export interface FieldDefinition {
   control: InputControl | TextareaControl;
 }
 
-interface FieldProps extends FieldDefinition {
-  value: string;
-  error?: ContactErrorCode;
-  onChange: (value: string) => void;
-  // Any key pressed in the control, also those that change nothing
-  onKey: (key: string) => void;
-}
+type FieldProps = FieldDefinition & FieldView;
 
 const controlClass = 'block w-full rounded-lg border bg-foreground/5 shadow-sm focus:outline-none focus:ring-2 transition-colors';
 const controlStateClass = (hasError: boolean) => hasError

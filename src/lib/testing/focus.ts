@@ -10,9 +10,9 @@ interface Place {
 
 // An element, which Tab reaches and which is drawn unless it says otherwise
 export function element({ tabIndex = 0, isInert = false, isDrawn = true }: Place = {}) {
-  const focus = mock.fn();
-  const place = { tabIndex, offsetParent: isDrawn ? {} : null, closest: () => (isInert ? {} : null), focus };
-  return Object.assign(place as unknown as HTMLElement, { focus });
+  const [focus, scrollIntoView] = [mock.fn(), mock.fn()];
+  const place = { tabIndex, offsetParent: isDrawn ? {} : null, closest: () => (isInert ? {} : null), focus, scrollIntoView };
+  return Object.assign(place as unknown as HTMLElement, { focus, scrollIntoView });
 }
 
 // Puts the focus of the page on an element, or nowhere

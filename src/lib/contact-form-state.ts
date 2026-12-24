@@ -12,6 +12,15 @@ export interface FocusRequest {
   leavesSender: boolean;
 }
 
+// The last notice. Its id is new each time: a notice like the one before is another one, which is
+// announced again and has its whole time on screen.
+export interface ContactFormNotice {
+  id: number;
+  isVisible: boolean;
+  message: ContactOutcome['message'];
+  type: 'success' | 'error';
+}
+
 export interface ContactFormState {
   values: ContactData;
   errors: ContactErrors;
@@ -20,9 +29,9 @@ export interface ContactFormState {
   hasTypedMeanwhile: boolean;
   // Whether the message could not be sent from here, to offer the email address instead
   offerEmail: boolean;
-  // The last notice. Its id is new each time: a notice like the one before is another one, which
-  // is announced again and has its whole time on screen.
-  notice: { id: number; isVisible: boolean; message: ContactOutcome['message']; type: 'success' | 'error' };
+  // Whether the form itself refused the last attempt, so what the server said is about an earlier one
+  isRefusedByForm: boolean;
+  notice: ContactFormNotice;
   // A new object for each failure, even in the same place
   focusOn: FocusRequest | null;
   // How long the window stays open, in milliseconds, once the message is sent: the time to read the
@@ -38,6 +47,7 @@ export const INITIAL_STATE: ContactFormState = {
   isSending: false,
   hasTypedMeanwhile: false,
   offerEmail: false,
+  isRefusedByForm: false,
   notice: { id: 0, isVisible: false, message: 'success', type: 'success' },
   focusOn: null,
   closesIn: null,
@@ -72,12 +82,15 @@ export function pressKey(state: ContactFormState, key: string): ContactFormState
 }
 
 // The message was not sent: these are the errors in its fields, if any
-export function refuse(state: ContactFormState, errors: ContactErrors): ContactFormState {
-  return { ...state, errors, focusOn: placeOfFailure(errors, state.hasTypedMeanwhile), hasTypedMeanwhile: false };
-}
+const fail = (state: ContactFormState, errors: ContactErrors): ContactFormState =>
+  ({ ...state, errors, focusOn: placeOfFailure(errors, state.hasTypedMeanwhile), hasTypedMeanwhile: false });
+
+// The form found the errors by itself, and the message did not leave it
+export const refuse = (state: ContactFormState, errors: ContactErrors): ContactFormState =>
+  ({ ...fail(state, errors), isRefusedByForm: true });
 
 export function startSending(state: ContactFormState): ContactFormState {
-  return { ...state, errors: {}, isSending: true, offerEmail: false, focusOn: null, closesIn: null };
+  return { ...state, errors: {}, isSending: true, offerEmail: false, isRefusedByForm: false, focusOn: null, closesIn: null };
 }
 
 export function receiveOutcome(state: ContactFormState, outcome: ContactOutcome): ContactFormState {
@@ -94,12 +107,8 @@ export function receiveOutcome(state: ContactFormState, outcome: ContactOutcome)
 
   return outcome.sent
     ? { ...next, values: EMPTY_FORM, errors: {}, hasTypedMeanwhile: false, closesIn: 2000 }
-    : { ...refuse(next, outcome.errors), offerEmail: outcome.offerEmail };
+    : { ...fail(next, outcome.errors), offerEmail: outcome.offerEmail };
 }
-
-// Whether the server found something to correct in the fields, and it is still there
-export const asksToCheckFields = ({ notice, errors }: ContactFormState): boolean =>
-  notice.message === 'checkFields' && Object.values(errors).some(Boolean);
 
 // The notice with that id has had its time. Another one may have arrived meanwhile: it stays.
 export function hideNotice(state: ContactFormState, id: number): ContactFormState {

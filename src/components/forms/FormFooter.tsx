@@ -2,15 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { LoadingSpinnerIcon } from '@/components/icons/forms';
-import type { ContactOutcome } from '@/lib/contact-outcome';
-
-interface FormFooterProps {
-  isSending: boolean;
-  // Why the message could not be sent from here, and the address to write to instead
-  undelivered?: { reason: ContactOutcome['message']; email: string };
-  // Whether the server found something to correct in the fields
-  asksToCheckFields?: boolean;
-}
+import { CHECK_FIELDS_ID } from '@/lib/contact-form-focus';
+import type { FooterView } from '@/lib/contact-form-view';
 
 const FAILURE_ID = 'send-error';
 const failureClass = 'rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm';
@@ -18,15 +11,17 @@ const linkClass = 'text-blue-500 hover:text-blue-600';
 
 // The end of the contact form: what to do when it cannot be sent, its button and the note of
 // reCAPTCHA. The failure describes the button, as the error of a field describes the field.
-export default function FormFooter({ isSending, undelivered, asksToCheckFields }: FormFooterProps) {
+export default function FormFooter({ isSending, undelivered, asksToCheckFields }: FooterView) {
   const t = useTranslations('contact');
+  const reason = undelivered?.reason;
 
   return (
     <>
-      {/* From `sm` up the notice says the reason, and what to check */}
+      {/* From `sm` up the notice says the reason, and what to check. The address stays there after
+          an earlier message; below, where it would push the fields away, it does not. */}
       {undelivered && (
-        <p id={FAILURE_ID} role="alert" className={failureClass}>
-          <span className="sm:hidden">{`${t(undelivered.reason)} `}</span>
+        <p id={reason && FAILURE_ID} role="alert" className={reason ? failureClass : `max-sm:hidden ${failureClass}`}>
+          {reason && <span className="sm:hidden">{`${t(reason)} `}</span>}
           {t.rich('fallback', {
             email: () => (
               <a href={`mailto:${undelivered.email}`} className={`font-medium ${linkClass}`}>
@@ -36,13 +31,15 @@ export default function FormFooter({ isSending, undelivered, asksToCheckFields }
           })}
         </p>
       )}
-      {asksToCheckFields && <p role="alert" className={`sm:hidden ${failureClass}`}>{t('checkFields')}</p>}
+      {asksToCheckFields && (
+        <p id={CHECK_FIELDS_ID} role="alert" className={`sm:hidden ${failureClass}`}>{t('checkFields')}</p>
+      )}
 
       <div>
         <button
           type="submit"
           disabled={isSending}
-          aria-describedby={undelivered ? FAILURE_ID : undefined}
+          aria-describedby={reason && FAILURE_ID}
           className="inline-flex w-full justify-center py-2.5 px-6 border border-transparent shadow-sm text-sm font-medium rounded-full text-background bg-foreground hover:bg-foreground/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-card focus:ring-foreground disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200"
         >
           {isSending ? (

@@ -4,18 +4,25 @@ import { describe, it } from 'node:test';
 import type { ContactOutcome } from './contact-outcome.ts';
 import { element, focusOn } from './testing/focus.ts';
 
-const { focusFailure } = await import('./contact-form-focus.ts');
+const { CHECK_FIELDS_ID, focusFailure } = await import('./contact-form-focus.ts');
 const { changeField, INITIAL_STATE, pressKey, receiveOutcome, refuse, startSending } = await import('./contact-form-state.ts');
 
 const wrongEmail: ContactOutcome = { sent: false, message: 'checkFields', errors: { email: 'invalidEmail' }, offerEmail: false };
 const failed: ContactOutcome = { sent: false, message: 'genericError', errors: {}, offerEmail: true };
 
-// A form, and where its focus ends after a failure
-function drawForm() {
+// A form, and where its focus ends after a failure. Its box to check the fields is drawn on small
+// screens only.
+function drawForm({ hasBox = false, isSmall = false } = {}) {
   const [email, message, send, close] = [element(), element(), element(), element()];
   const controls: Record<string, HTMLElement> = { '[name="email"]': email, '[name="message"]': message, '[type="submit"]': send };
-  const form = { querySelector: (selector: string) => controls[selector] } as unknown as HTMLElement;
-  return { form, email, message, send, close };
+  const box = element({ isDrawn: isSmall });
+  if (hasBox) {
+    controls[`#${CHECK_FIELDS_ID}`] = box;
+  }
+  const partOf = (control: HTMLElement) => Object.assign(element(), { contains: (other: unknown) => other === control });
+  const parts = { email: partOf(email), message: partOf(message), end: partOf(send) };
+  const form = { querySelector: (selector: string) => controls[selector] ?? null, children: Object.values(parts) } as unknown as HTMLElement;
+  return { form, email, message, send, close, box, parts };
 }
 
 describe('focusFailure', () => {
@@ -83,5 +90,41 @@ describe('focusFailure', () => {
     focusOn(null);
     focusFailure(form, INITIAL_STATE.focusOn, null);
     assert.deepEqual([email.focus.mock.callCount(), send.focus.mock.callCount()], [0, 0]);
+  });
+});
+
+describe('what a small window shows after the server refuses a field', () => {
+  // What is scrolled into view, in order
+  function scrolled(drawn: ReturnType<typeof drawForm>, focused: Element | null, outcome = wrongEmail) {
+    const { form, send, box, parts } = drawn;
+    const order: string[] = [];
+    for (const [name, part] of Object.entries({ send, box, ...parts })) {
+      (part as ReturnType<typeof element>).scrollIntoView.mock.mockImplementation((how: unknown) => {
+        assert.deepEqual(how, { block: 'nearest' });
+        order.push(name);
+      });
+    }
+    focusOn(focused);
+    focusFailure(form, receiveOutcome(startSending(INITIAL_STATE), outcome).focusOn, null);
+    return order;
+  }
+
+  it('is the button, the box and, before them if they do not fit, the field to correct', () => {
+    const drawn = drawForm({ hasBox: true, isSmall: true });
+
+    assert.deepEqual(scrolled(drawn, drawn.email), ['send', 'box', 'email']);
+    assert.deepEqual(scrolled(drawn, null), ['send', 'box', 'email']);
+    assert.deepEqual(scrolled(drawn, drawn.close), ['send', 'box', 'email']);
+  });
+
+  it('is the field that a visitor is typing in, instead of the one to correct', () => {
+    const drawn = drawForm({ hasBox: true, isSmall: true });
+
+    assert.deepEqual(scrolled(drawn, drawn.message), ['send', 'box', 'message']);
+  });
+
+  it('stays as the browser leaves it when the box is not drawn, or there is none', () => {
+    assert.deepEqual(scrolled(drawForm({ hasBox: true }), null), []);
+    assert.deepEqual(scrolled(drawForm({ isSmall: true }), null, failed), []);
   });
 });

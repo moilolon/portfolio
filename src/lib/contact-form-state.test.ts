@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import type { ContactOutcome } from './contact-outcome.ts';
 
 const {
-  asksToCheckFields,
   changeField,
   hideNotice,
   INITIAL_STATE,
@@ -54,7 +53,7 @@ describe('where the focus goes after a failure', () => {
   });
 
   it('still leaves the sender when the key is the one that sent it, or does nothing alone', () => {
-    for (const key of ['Enter', 'Shift', 'Control']) {
+    for (const key of ['Enter', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock']) {
       assert.equal(receiveOutcome(pressKey(sending, key), invalid).focusOn?.leavesSender, true, key);
     }
   });
@@ -98,6 +97,7 @@ describe('the contact form', () => {
 
     assert.equal(again.isSending, true);
     assert.equal(again.offerEmail, false);
+    assert.equal(startSending(refuse(filled, { name: 'required' })).isRefusedByForm, false);
     assert.deepEqual(again.errors, {});
   });
 
@@ -120,29 +120,6 @@ describe('the contact form', () => {
     const afterRefusal = receiveOutcome(sending, invalid);
     assert.deepEqual(afterRefusal.errors, { message: 'tooLong', email: 'invalidEmail' });
     assert.equal(afterRefusal.offerEmail, false);
-  });
-});
-
-describe('what the form itself says of a message that was not sent', () => {
-  it('is the email or, while one is wrong, the fields to check', () => {
-    const undelivered = receiveOutcome(sending, failed);
-    const refused = receiveOutcome(sending, invalid);
-
-    assert.deepEqual([undelivered.offerEmail, asksToCheckFields(undelivered)], [true, false]);
-    assert.deepEqual([refused.offerEmail, asksToCheckFields(refused)], [false, true]);
-  });
-
-  it('stops asking to check the fields once they are all corrected, or sent again', () => {
-    const refused = receiveOutcome(sending, invalid);
-    const halfway = changeField(refused, 'email', 'a');
-
-    assert.equal(asksToCheckFields(halfway), true);
-    assert.equal(asksToCheckFields(changeField(halfway, 'message', 'a')), false);
-    assert.equal(asksToCheckFields(startSending(refused)), false);
-  });
-
-  it('is only in its fields when it did not leave the form', () => {
-    assert.equal(asksToCheckFields(refuse(filled, { email: 'invalidEmail' })), false);
   });
 });
 
