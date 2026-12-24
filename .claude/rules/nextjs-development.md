@@ -18,7 +18,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -51,6 +51,8 @@ component, or it ships to the browser.
   language; section anchors are plain `<a href="#id">`.
 - The contact API answers with codes (`ContactApiError`, `ContactErrorCode` in
   `src/lib/contact.ts`), never with text: the form translates them.
+  A new `ContactApiError` needs its line in `src/lib/contact-outcome.ts` and in its test, or the
+  build fails.
 
 ## The CV
 
@@ -77,7 +79,7 @@ component, or it ships to the browser.
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
   browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
-  ContactForm, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
+  ContactForm, Field, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
@@ -146,15 +148,18 @@ component, or it ships to the browser.
   (`./contact.ts`), which Node requires. By itself it can only reach modules without `@/`
   imports or JSX: keep the logic worth testing in plain `.ts` files.
 - For the rest there is `src/lib/testing/modules.ts`, which resolves `@/` and `server-only` and
-  reads JSX. A test imports one of the two modules built on it first, and then loads what it tests
-  with `await import()`:
-    - `services.ts`, for the server modules of the contact form and its routes: it answers for
-      Supabase, Resend and Google. A test there reads the real requests and the logs, and none of
-      the requests leaves the machine.
+  reads JSX. A test imports it first, or one of the two modules built on it, and then loads what
+  it tests with `await import()`:
+    - `services.ts`, for what calls a service or writes to the logs: it answers for Supabase,
+      Resend and Google. A test there reads the real requests and the logs, and none of the
+      requests leaves the machine.
     - `components.ts`, for what a component does with its props and its state: `draw()` gives its
       HTML with `react-dom/server`, after pressing the buttons it is told to. There is no DOM: no
-      effects, focus or styles, and it presses only what the component itself returns, not what
-      is inside its child components. Those are tested on their own, as in `Projects.test.ts`.
+      effects, focus or styles, nothing that changes after an `await`, and it presses only what the
+      component itself returns, not what is inside its child components. Those are tested on their
+      own, as in `Projects.test.ts`.
+- `recaptcha.ts`, next to them, stands for the script of reCAPTCHA in the browser: import it first
+  too when what is tested sends the contact form.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
 - Logic that lives in a file Node cannot load (the proxy) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.
