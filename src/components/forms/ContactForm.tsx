@@ -6,11 +6,13 @@ import Toast from '@/components/ui/Toast';
 import Field, { type FieldDefinition } from '@/components/forms/Field';
 import FormFooter from '@/components/forms/FormFooter';
 import { CONTACT_HONEYPOT_FIELD, validateContact } from '@/lib/contact';
+import { closeAfter } from '@/lib/contact-form-close';
 import { focusFailure } from '@/lib/contact-form-focus';
 import {
   changeField,
   hideNotice,
   INITIAL_STATE,
+  pressKey,
   receiveOutcome,
   refuse,
   startSending,
@@ -47,15 +49,8 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
   // Once what failed is drawn, so that it is read with the element that takes the focus
   useEffect(() => focusFailure(formRef.current, focusOn, sentFromRef.current), [focusOn]);
 
-  // A form that goes away with its window takes its timer along, and cannot close the next one
   const close = useEffectEvent(() => onSuccess?.());
-  useEffect(() => {
-    if (closesIn === null) {
-      return;
-    }
-    const timer = setTimeout(close, closesIn);
-    return () => clearTimeout(timer);
-  }, [closesIn]);
+  useEffect(() => closeAfter(closesIn, close), [closesIn]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,6 +77,7 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
           value={values[field]}
           error={errors[field]}
           onChange={(value) => setState((current) => changeField(current, field, value))}
+          onKey={(key) => setState((current) => pressKey(current, key))}
         />
       ))}
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ContactOutcome } from './contact-outcome.ts';
 
-const { changeField, hideNotice, INITIAL_STATE, receiveOutcome, refuse, startSending } = await import('./contact-form-state.ts');
+const { changeField, hideNotice, INITIAL_STATE, pressKey, receiveOutcome, refuse, startSending } = await import('./contact-form-state.ts');
 
 const values = { name: 'Ada', email: 'ada@example.com', subject: 'Hello', message: 'Hi there' };
 const filled = { ...INITIAL_STATE, values };
@@ -33,6 +33,25 @@ describe('where the focus goes after a failure', () => {
     assert.deepEqual(refused.focusOn, { target: 'email', leavesSender: false });
     assert.equal(refuse(refused, { email: 'invalidEmail' }).focusOn?.leavesSender, true);
     assert.equal(receiveOutcome(startSending(changeField(refused, 'email', 'a')), invalid).focusOn?.leavesSender, true);
+  });
+
+  it('leaves alone who presses a key that changes nothing while the message is sent', () => {
+    for (const key of ['ArrowLeft', 'Home', ' ']) {
+      const refused = receiveOutcome(pressKey(sending, key), invalid);
+
+      assert.deepEqual(refused.focusOn, { target: 'email', leavesSender: false }, key);
+      assert.equal(refuse(refused, { email: 'invalidEmail' }).focusOn?.leavesSender, true);
+    }
+  });
+
+  it('still leaves the sender when the key is the one that sent it, or does nothing alone', () => {
+    for (const key of ['Enter', 'Shift', 'Control']) {
+      assert.equal(receiveOutcome(pressKey(sending, key), invalid).focusOn?.leavesSender, true, key);
+    }
+  });
+
+  it('forgets the keys pressed before sending', () => {
+    assert.equal(receiveOutcome(startSending(pressKey(filled, 'ArrowLeft')), invalid).focusOn?.leavesSender, true);
   });
 
   it('is asked for again when it fails again in the same place', () => {

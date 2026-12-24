@@ -12,7 +12,7 @@ const INPUT = { type: 'email', autoComplete: 'email', Icon };
 const TEXTAREA = { rows: 4 };
 
 const props = (field: ContactField, control: FieldDefinition['control'], error?: ContactErrorCode) =>
-  ({ field, control, value: 'Hello', error, onChange: () => {} });
+  ({ field, control, value: 'Hello', error, onChange: () => {}, onKey: () => {} });
 
 // The attributes of the only element of that kind, with their names in lower case, as in HTML
 function attributes(html: string, tag: string): Record<string, string> {
@@ -73,6 +73,15 @@ for (const [tag, field, control, label, limit] of [
 
       assert.equal(tag === 'input' ? attributes(html, tag).value : textOf(html, tag), 'Hello');
       assert.deepEqual(typed, ['Hello!']);
+    });
+
+    it('hands over the keys pressed, also those that change nothing', () => {
+      const keys: string[] = [];
+      const moving = call('onKeyDown', ({ type }) => type === tag, { key: 'ArrowLeft' });
+
+      draw(Field, { ...props(field, control), onKey: (key) => keys.push(key) }, [moving]);
+
+      assert.deepEqual(keys, ['ArrowLeft']);
     });
   });
 }

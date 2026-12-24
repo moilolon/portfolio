@@ -24,6 +24,8 @@ interface FieldProps extends FieldDefinition {
   value: string;
   error?: ContactErrorCode;
   onChange: (value: string) => void;
+  // Any key pressed in the control, also those that change nothing
+  onKey: (key: string) => void;
 }
 
 const controlClass = 'block w-full rounded-lg border bg-foreground/5 shadow-sm focus:outline-none focus:ring-2 transition-colors';
@@ -32,7 +34,7 @@ const controlStateClass = (hasError: boolean) => hasError
   : 'border-foreground/10 focus:border-blue-500 focus:ring-blue-500/20';
 
 // A field of the contact form: its label, its control and what is wrong with it
-export default function Field({ field, control, value, error, onChange }: FieldProps) {
+export default function Field({ field, control, value, error, onChange, onKey }: FieldProps) {
   const t = useTranslations('contact');
   const hasError = Boolean(error);
   const errorId = `${field}-error`;
@@ -43,6 +45,7 @@ export default function Field({ field, control, value, error, onChange }: FieldP
   const shared = {
     'value': value,
     'onChange': (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
+    'onKeyDown': (e: React.KeyboardEvent) => onKey(e.key),
     'required': true,
     'maxLength': maxLength,
     'aria-invalid': hasError,

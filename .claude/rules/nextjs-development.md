@@ -19,7 +19,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (fonts, analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, where a failure takes the focus in `src/lib/contact-form-focus.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, where a failure takes the focus in `src/lib/contact-form-focus.ts`, when its window closes in `src/lib/contact-form-close.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -96,7 +96,8 @@ component, or it ships to the browser.
   of the projects are not chips but buttons, with a state, and `ProjectsGrid` draws them.
 - Reuse `ui/Modal` and `ui/Toast` instead of writing new overlays or notifications. `Modal` is
   a real dialog (`role="dialog"`, focus kept inside) and `Toast` announces itself (`role="status"`,
-  `alert` for errors): a hand-made overlay loses that.
+  `alert` for errors): a hand-made overlay loses that. `Toast` is at the bottom right, and at the top
+  below `sm`, where at the bottom it covered the button of the contact form.
 - `Modal` is given the buttons that open it (`openers`), one for each width of the page, and when it
   closes the focus goes to the one on screen. Not to what had the focus before: WebKit gives none to
   a button that is clicked, and the page may have changed its width. Each opening draws its children

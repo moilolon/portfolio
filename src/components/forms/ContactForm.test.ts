@@ -25,7 +25,8 @@ const errors = (html: string) => [...html.matchAll(/<p id="[^"]*"[^>]*>([^<]*)<\
 const button = (html: string) => html.match(/<button[^>]*>.*?<\/button>/)?.[0] ?? '';
 
 // What the form does once the answer arrives does not reach the HTML, which is already drawn: here
-// only the request can be seen. The rest is in contact-form-state.test.ts and contact-form-focus.test.ts
+// only the request can be seen. The rest is in the tests of
+// contact-form-state, contact-form-focus and contact-form-close
 describe('ContactForm', () => {
   const request = mock.fn<typeof fetch>();
   const answer = (status: number, body: unknown) =>

@@ -5,7 +5,7 @@ import type { ContactOutcome } from './contact-outcome.ts';
 import { element, focusOn } from './testing/focus.ts';
 
 const { focusFailure } = await import('./contact-form-focus.ts');
-const { changeField, INITIAL_STATE, receiveOutcome, refuse, startSending } = await import('./contact-form-state.ts');
+const { changeField, INITIAL_STATE, pressKey, receiveOutcome, refuse, startSending } = await import('./contact-form-state.ts');
 
 const wrongEmail: ContactOutcome = { sent: false, message: 'checkFields', errors: { email: 'invalidEmail' }, offerEmail: false };
 const failed: ContactOutcome = { sent: false, message: 'genericError', errors: {}, offerEmail: true };
@@ -57,6 +57,15 @@ describe('focusFailure', () => {
 
     focusOn(message);
     focusFailure(form, receiveOutcome(typing, wrongEmail).focusOn, message);
+    assert.equal(email.focus.mock.callCount(), 0);
+  });
+
+  it('stays with a visitor who sent from a field and moves the caret in it', () => {
+    const { form, email, message } = drawForm();
+    const moving = pressKey(startSending(INITIAL_STATE), 'ArrowLeft');
+
+    focusOn(message);
+    focusFailure(form, receiveOutcome(moving, wrongEmail).focusOn, message);
     assert.equal(email.focus.mock.callCount(), 0);
   });
 

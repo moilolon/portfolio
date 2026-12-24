@@ -8,7 +8,7 @@ import type { ContactOutcome } from '@/lib/contact-outcome';
 export interface FocusRequest {
   target: ContactField | 'send';
   // Whether it also leaves the control the message was sent from. Not to go to the button, which
-  // only recovers a focus that was lost, nor when the visitor has gone on typing.
+  // only recovers a focus that was lost, nor when the visitor has gone on using the keyboard in a field.
   leavesSender: boolean;
 }
 
@@ -16,7 +16,7 @@ export interface ContactFormState {
   values: ContactData;
   errors: ContactErrors;
   isSending: boolean;
-  // Whether something was typed while the message was being sent
+  // Whether a key was pressed in a field while the message was being sent, even if it changed nothing
   hasTypedMeanwhile: boolean;
   // Whether the message could not be sent from here, to offer the email address instead
   offerEmail: boolean;
@@ -58,6 +58,16 @@ export function changeField(state: ContactFormState, field: ContactField, value:
     hasTypedMeanwhile: state.isSending,
     closesIn: null,
   };
+}
+
+// Keys that do not show that a field is being used: Enter in a field only sends, and stays pressed for
+// a moment after sending; the others do nothing alone, and a screen reader is silenced with Control
+const IDLE_KEYS = ['Enter', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock'];
+
+// A key pressed in a field. The caret may move, or a space be typed that the browser does not count as
+// a change of the email: the visitor is busy there all the same.
+export function pressKey(state: ContactFormState, key: string): ContactFormState {
+  return state.isSending && !IDLE_KEYS.includes(key) ? { ...state, hasTypedMeanwhile: true } : state;
 }
 
 // The message was not sent: these are the errors in its fields, if any

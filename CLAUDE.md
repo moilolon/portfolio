@@ -68,6 +68,7 @@ src/
 │   ├── contact-outcome.ts    # what the visitor is told for each answer to the contact form
 │   ├── contact-form-state.ts # what the contact form shows and how each step changes it, pure
 │   ├── contact-form-focus.ts # moves the focus to where a failure of the contact form is read
+│   ├── contact-form-close.ts # closes the window of the contact form once the message is sent
 │   ├── focus.ts              # when the page may move the focus, and which button gets it back from a window
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
