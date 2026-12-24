@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import type { Project } from '@/types/projects';
-import { projectsWith, QUICK_FILTERS, rankTechnologies, visibleFilters } from './project-filters.ts';
+import { namesInDailyUse, projectsWith, QUICK_FILTERS, rankTechnologies, visibleFilters } from './project-filters.ts';
 
 // A project with only what the filters read, each technology with a color of its own
 const project = (name: string, technologies: string[]): Project => ({
@@ -16,6 +16,19 @@ const project = (name: string, technologies: string[]): Project => ({
 });
 
 const names = (items: { name: string }[]) => items.map(({ name }) => name);
+
+describe('namesInDailyUse', () => {
+  it('takes them from every category, without the ones that say something else or nothing', () => {
+    const technology = (name: string, usage?: 'daily' | 'experienced') => ({ name, color: '', usage });
+    const categories = [
+      { items: [technology('Java', 'experienced'), technology('SQL', 'daily')] },
+      { items: [technology('JPA'), technology('Git', 'daily')] },
+    ];
+
+    assert.deepEqual(namesInDailyUse(categories), ['SQL', 'Git']);
+    assert.deepEqual(namesInDailyUse([]), []);
+  });
+});
 
 describe('rankTechnologies', () => {
   it('offers nothing without projects, not even a technology in daily use', () => {
@@ -109,10 +122,9 @@ describe('projectsWith', () => {
 describe('the filters of the real projects', () => {
   const read = (file: string) => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
   const content: { name: { en: string }; technologies: string[] }[] = read('projects.json');
-  const categories: { items: { name: string; usage?: string }[] }[] = read('technologies.json');
 
   const projects = content.map(({ name, technologies }) => project(name.en, technologies));
-  const daily = names(categories.flatMap(({ items }) => items).filter(({ usage }) => usage === 'daily'));
+  const daily = namesInDailyUse(read('technologies.json'));
   const filters = rankTechnologies(projects, daily);
   const quick = filters.filter((filter) => filter.quick);
 

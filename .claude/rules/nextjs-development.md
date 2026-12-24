@@ -143,14 +143,20 @@ component, or it ships to the browser.
 - `npm test` runs `src/**/*.test.ts` with the test runner of Node (`node:test`, `node:assert`):
   no framework and no build step, Node reads the TypeScript directly.
 - A test file sits next to what it tests and imports it with its extension
-  (`./contact.ts`), which Node requires. For that reason it can only reach modules without
-  `@/` imports or JSX: keep the logic worth testing in plain `.ts` files.
-- The server modules of the contact form and its routes are the exception. Their tests import
-  `src/lib/testing/services.ts` first, which resolves `@/` and `server-only` and answers for
-  Supabase, Resend and Google, and then load the module with `await import()`. A test there
-  reads the real requests and the logs, and none of the requests leaves the machine.
+  (`./contact.ts`), which Node requires. By itself it can only reach modules without `@/`
+  imports or JSX: keep the logic worth testing in plain `.ts` files.
+- For the rest there is `src/lib/testing/modules.ts`, which resolves `@/` and `server-only` and
+  reads JSX. A test imports one of the two modules built on it first, and then loads what it tests
+  with `await import()`:
+    - `services.ts`, for the server modules of the contact form and its routes: it answers for
+      Supabase, Resend and Google. A test there reads the real requests and the logs, and none of
+      the requests leaves the machine.
+    - `components.ts`, for what a component does with its props and its state: `draw()` gives its
+      HTML with `react-dom/server`, after pressing the buttons it is told to. There is no DOM: no
+      effects, focus or styles, and it presses only what the component itself returns, not what
+      is inside its child components. Those are tested on their own, as in `Projects.test.ts`.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
-- Logic that lives in a file Node cannot load (the proxy, a component) is tested by
+- Logic that lives in a file Node cannot load (the proxy) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.
 
 ## Before calling it done

@@ -1,5 +1,5 @@
 import type { Project } from '@/types/projects';
-import type { Technology } from '@/types/technologies';
+import type { Technology, TechnologyCategory } from '@/types/technologies';
 
 // The technology filters of the projects: which ones are offered, in which order, and which
 // projects each one leaves.
@@ -9,6 +9,11 @@ export type TechnologyFilter = Pick<Technology, 'name' | 'color'> & { count: num
 
 // The most quick filters there can be
 export const QUICK_FILTERS = 6;
+
+// The names of the technologies in daily use, which the quick filters are taken from
+export function namesInDailyUse(categories: Pick<TechnologyCategory, 'items'>[]): string[] {
+  return categories.flatMap(({ items }) => items).filter(({ usage }) => usage === 'daily').map(({ name }) => name);
+}
 
 // Every technology of the projects, the ones in most projects first. A tie goes to the one that
 // appears first, which is the one of the most recent project only because the projects come newest
