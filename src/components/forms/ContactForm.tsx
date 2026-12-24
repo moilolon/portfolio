@@ -4,14 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Toast from '@/components/ui/Toast';
 import Field, { type FieldDefinition } from '@/components/forms/Field';
+import { CONTACT_HONEYPOT_FIELD, validateContact } from '@/lib/contact';
 import {
-  CONTACT_HONEYPOT_FIELD,
-  validateContact,
-  type ContactData,
-  type ContactErrors,
-  type ContactField,
-} from '@/lib/contact';
+  changeField,
+  hideNotice,
+  INITIAL_STATE,
+  receiveOutcome,
+  refuse,
+  startSending,
+} from '@/lib/contact-form-state';
 import { prepareContactRequest, sendContactMessage } from '@/lib/contact-request';
+import { runAfter } from '@/lib/run-after';
 import { EmailIcon, LoadingSpinnerIcon, MessageIcon, UserIcon } from '@/components/icons/forms';
 
 interface ContactFormProps {
@@ -19,8 +22,6 @@ interface ContactFormProps {
   contactEmail: string;
   onSuccess?: () => void;
 }
-
-const EMPTY_FORM: ContactData = { name: '', email: '', subject: '', message: '' };
 
 // The fields, in order
 const FIELDS: FieldDefinition[] = [
@@ -34,70 +35,50 @@ const linkClass = 'text-blue-500 hover:text-blue-600';
 
 export default function ContactForm({ contactEmail, onSuccess }: ContactFormProps) {
   const t = useTranslations('contact');
-  const [values, setValues] = useState<ContactData>(EMPTY_FORM);
-  const [errors, setErrors] = useState<ContactErrors>({});
+  const [state, setState] = useState(INITIAL_STATE);
+  const { values, errors, isSending, offerEmail, notice, toCorrect } = state;
   const [honeypot, setHoneypot] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  // Set when the message could not be sent from here, to offer the email address instead
-  const [showEmailFallback, setShowEmailFallback] = useState(false);
-  const [toast, setToast] = useState<{
-    show: boolean;
-    message: string;
-    type: 'success' | 'error';
-  }>({ show: false, message: '', type: 'success' });
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Aborted when the form goes away with its window
+  const lifeRef = useRef<AbortController | null>(null);
 
   // As soon as the form opens, before it is sent
   useEffect(() => prepareContactRequest(), []);
 
-  // Do not close a modal that is already gone
-  useEffect(() => () => {
-    if (closeTimer.current) {
-      clearTimeout(closeTimer.current);
-    }
+  useEffect(() => {
+    const life = new AbortController();
+    lifeRef.current = life;
+    return () => life.abort();
   }, []);
 
-  const handleChange = (field: ContactField, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    if (errors[field]) {
-      setErrors((current) => ({ ...current, [field]: undefined }));
+  // Once the error is drawn, so that it is read with the field
+  useEffect(() => {
+    if (toCorrect) {
+      formRef.current?.querySelector<HTMLElement>(`[name="${toCorrect.field}"]`)?.focus();
     }
-  };
+  }, [toCorrect]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const validation = validateContact(values);
-    setErrors(validation.errors);
     if (!validation.valid) {
+      setState((current) => refuse(current, validation.errors));
       return;
     }
 
-    setIsSubmitting(true);
-    setShowEmailFallback(false);
-
+    setState(startSending);
     const outcome = await sendContactMessage(validation.data, honeypot);
-
-    setIsSubmitting(false);
-    setToast({ show: true, message: t(outcome.message), type: outcome.sent ? 'success' : 'error' });
-
-    if (!outcome.sent) {
-      setErrors(outcome.errors);
-      setShowEmailFallback(outcome.offerEmail);
-      return;
-    }
-
-    setValues(EMPTY_FORM);
-    setErrors({});
+    setState((current) => receiveOutcome(current, outcome));
 
     // Leave time to read the confirmation before the window closes
-    if (onSuccess) {
-      closeTimer.current = setTimeout(onSuccess, 2000);
+    if (outcome.sent && onSuccess) {
+      runAfter(2000, onSuccess, lifeRef.current?.signal);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6 max-w-md mx-auto">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6 max-w-md mx-auto">
       {FIELDS.map(({ field, control }) => (
         <Field
           key={field}
@@ -105,7 +86,7 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
           control={control}
           value={values[field]}
           error={errors[field]}
-          onChange={(value) => handleChange(field, value)}
+          onChange={(value) => setState((current) => changeField(current, field, value))}
         />
       ))}
 
@@ -123,7 +104,7 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
         />
       </div>
 
-      {showEmailFallback && (
+      {offerEmail && (
         <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm">
           {t.rich('fallback', {
             email: () => (
@@ -138,10 +119,10 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
       <div>
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSending}
           className="inline-flex w-full justify-center py-2.5 px-6 border border-transparent shadow-sm text-sm font-medium rounded-full text-background bg-foreground hover:bg-foreground/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-card focus:ring-foreground disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200"
         >
-          {isSubmitting ? (
+          {isSending ? (
             <span className="flex items-center">
               <LoadingSpinnerIcon className="-ml-1 mr-2 text-current" />
               {t('sending')}
@@ -164,11 +145,12 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
         </small>
       </div>
 
-      {toast.show && (
+      {notice.isVisible && (
         <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast({ ...toast, show: false })}
+          key={notice.id}
+          message={t(notice.message)}
+          type={notice.type}
+          onClose={() => setState(hideNotice)}
         />
       )}
     </form>

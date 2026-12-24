@@ -92,7 +92,8 @@ export default function Navbar({ contactEmail }: NavbarProps) {
 }
 
 interface MobileMenuProps {
-  // Opens the contact window, which belongs to the bar
+  // Opens the contact window, which belongs to the bar and gives the focus back, when it closes,
+  // to the element that has it now
   onContact: () => void;
 }
 
@@ -146,6 +147,8 @@ function MobileMenu({ onContact }: MobileMenuProps) {
             ))}
             <button
               onClick={() => {
+                // This button goes away with the menu
+                toggleRef.current?.focus();
                 setIsOpen(false);
                 onContact();
               }}

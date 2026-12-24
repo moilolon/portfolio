@@ -18,7 +18,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -93,6 +93,12 @@ component, or it ships to the browser.
 - Reuse `ui/Modal` and `ui/Toast` instead of writing new overlays or notifications. `Modal` is
   a real dialog (`role="dialog"`, focus kept inside, given back to the opener on close) and
   `Toast` announces itself (`role="status"`, `alert` for errors): a hand-made overlay loses that.
+- `Modal` gives the focus back to the element that had it when it opened. If that element is about
+  to go away, as in the mobile menu, focus one that stays before opening. Each opening draws its
+  children anew, and what they leave pending goes through `runAfter()` with a signal aborted when
+  they unmount, so that it cannot act on the next window.
+- A form refused with errors in its fields takes the focus to the first of them, once the error is
+  drawn: the error describes its field, and that is when a screen reader tells it.
 - A callback prop used inside an effect goes through `useEffectEvent`, as in `Modal` and `Toast`.
   As a dependency it would run the effect again on every render of the parent, since parents
   pass a new function each time: that is what restarted the countdown of the toast.

@@ -20,21 +20,22 @@ let loadingScript: Promise<ReCaptchaV3> | null = null;
 export function loadRecaptcha(siteKey: string): Promise<ReCaptchaV3> {
   if (!loadingScript) {
     loadingScript = new Promise((resolve, reject) => {
+      const fail = (reason: string) => {
+        loadingScript = null; // allow a retry on the next submit
+        reject(new Error(reason));
+      };
       const script = document.createElement('script');
       script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
       script.async = true;
       script.onload = () => {
         const grecaptcha = window.grecaptcha;
         if (!grecaptcha) {
-          reject(new Error('reCAPTCHA failed to initialise'));
+          fail('reCAPTCHA failed to initialise');
           return;
         }
         grecaptcha.ready(() => resolve(grecaptcha));
       };
-      script.onerror = () => {
-        loadingScript = null; // allow a retry on the next submit
-        reject(new Error('reCAPTCHA failed to load'));
-      };
+      script.onerror = () => fail('reCAPTCHA failed to load');
       document.head.appendChild(script);
     });
   }

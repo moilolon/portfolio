@@ -24,9 +24,16 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
   const isClient = useIsClient();
   // Stays true after closing until the exit transition ends, so the modal can fade out
   const [isAnimating, setIsAnimating] = useState(false);
+  const [wasOpen, setWasOpen] = useState(false);
+  // Counts the times it has opened. Each one draws new children, even while the last one fades out.
+  const [opening, setOpening] = useState(0);
 
-  if (isOpen && !isAnimating) {
-    setIsAnimating(true);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setIsAnimating(true);
+      setOpening(opening + 1);
+    }
   }
 
   // The latest onClose without making the effect below run again when the parent re-renders
@@ -72,7 +79,11 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
     };
 
     const handleClickOutside = (e: MouseEvent) => {
-      if (overlayRef.current === e.target) close();
+      if (overlayRef.current === e.target) {
+        // Or the browser would take the focus to the page after it is given back to the opener
+        e.preventDefault();
+        close();
+      }
     };
 
     document.addEventListener('keydown', handleKeyDown);
@@ -110,6 +121,8 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        // While it fades out, nothing in it can take the focus
+        inert={!isOpen}
         className={`bg-card dark:border dark:border-border rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto transition-all duration-300 focus:outline-none ${
           isOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
         }`}
@@ -125,7 +138,7 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
             <span className="sr-only">{closeLabel}</span>
           </button>
         </div>
-        <div className="p-6">
+        <div key={opening} className="p-6">
           {children}
         </div>
       </div>

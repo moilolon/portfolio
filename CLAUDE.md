@@ -51,7 +51,7 @@ src/
 │   ├── sections/             # Information (with QuickLinks), Technologies, Experience, Projects, Training, AboutMe; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
 │   ├── modals/ContactModal.tsx
-│   ├── forms/                # ContactForm (its state and markup), Field (label, control and error of each field)
+│   ├── forms/                # ContactForm (its markup and effects), Field (label, control and error of each field)
 │   ├── ui/                   # Modal, Toast, ThemeToggle, LanguageSwitcher
 │   └── icons/<section>/      # SVG icon components, re-exported by an index.ts per folder
 ├── i18n/                     # next-intl: routing (locales), request (loads the messages), navigation (Link, router)
@@ -66,6 +66,8 @@ src/
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
 │   ├── contact-request.ts    # browser: sends the contact form, with its reCAPTCHA token
 │   ├── contact-outcome.ts    # what the visitor is told for each answer to the contact form
+│   ├── contact-form-state.ts # what the contact form shows and how each step changes it, pure
+│   ├── run-after.ts          # a timer that a closed window cancels
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
 │   ├── project-filters.ts    # the technology filters of the projects: their ranking, which are on screen, which projects each leaves

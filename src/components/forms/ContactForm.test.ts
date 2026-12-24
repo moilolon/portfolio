@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { call, draw } from '../../lib/testing/components.ts';
-import type { ContactField } from '../../lib/contact.ts';
+import { CONTACT_LIMITS, type ContactField } from '../../lib/contact.ts';
 
 const { default: ContactForm } = await import('./ContactForm.tsx');
 const { default: Field } = await import('./Field.tsx');
@@ -54,6 +54,12 @@ describe('ContactForm', () => {
     ]);
     assert.deepEqual(controls.map(([tag]) => tag.match(/ type="(\w+)"/)?.[1]), ['text', 'email', 'text', undefined, 'text']);
     assert.deepEqual(controls.map(([tag]) => tag.match(/ autocomplete="(\w+)"/i)?.[1]), ['name', 'email', 'off', undefined, 'off']);
+  });
+
+  it('has its fields in the order in which the first one to correct is looked for', () => {
+    const fields = [...draw(ContactForm, props).matchAll(/<label for="(\w+)"/g)].map(([, field]) => field);
+
+    assert.deepEqual(fields.slice(0, 4), Object.keys(CONTACT_LIMITS));
   });
 
   it('points at what is wrong and sends nothing', async () => {
