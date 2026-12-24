@@ -13,7 +13,8 @@
 | How the CV looks, its section titles | `src/lib/cv/CvDocument.tsx`, the `cv` namespace of `src/messages/` |
 | How a section looks or behaves | `src/components/sections/<Section>.tsx` |
 | The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path there |
-| A new section | a component in `sections/` rendering `<section id="…">`, added to `src/app/[locale]/page.tsx`, and a link in `Navbar.tsx` |
+| A new section | its id in `SECTIONS` (`src/lib/sections.ts`), a component in `sections/` drawn inside `ui/Section`, added to `Sections.tsx`, and a link in `Navbar.tsx` |
+| The order of the sections or their backgrounds | `src/lib/sections.ts` |
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts` |
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
@@ -88,6 +89,8 @@ component, or it ships to the browser.
   follows the imports of every client component down to the JSON files.
 - Anything that opens or closes is a `<button>` with `aria-expanded` (and `aria-controls` when
   it owns a panel), never a `<div>` with `onClick`.
+- The frame of a section is `ui/Section` and the name of a technology in its color is
+  `ui/TechnologyChip`: a new size of the chip is a variant there, not another `<span>`.
 - Reuse `ui/Modal` and `ui/Toast` instead of writing new overlays or notifications. `Modal` is
   a real dialog (`role="dialog"`, focus kept inside, given back to the opener on close) and
   `Toast` announces itself (`role="status"`, `alert` for errors): a hand-made overlay loses that.

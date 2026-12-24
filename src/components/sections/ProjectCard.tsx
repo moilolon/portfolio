@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { GithubIcon, LiveIcon } from '@/components/icons/projects';
+import TechnologyChip from '@/components/ui/TechnologyChip';
 import type { Project } from '@/types/projects';
-import { tint } from '@/lib/colors';
 
 // Number of technologies shown on the card before "+N more"
 const PREVIEW_TECHNOLOGIES = 3;
@@ -40,17 +40,7 @@ export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCa
 
         <div className="grid grid-cols-2 gap-2 mb-4 sm:flex sm:flex-wrap">
           {project.technologies.slice(0, PREVIEW_TECHNOLOGIES).map((tech) => (
-            <span
-              key={tech.name}
-              title={tech.name}
-              className="flex items-center justify-center px-3 py-1 rounded-full text-xs leading-tight text-center transition-colors sm:flex-1 sm:basis-0 sm:min-w-fit sm:whitespace-nowrap"
-              style={{
-                backgroundColor: tint(tech.color),
-                color: tech.color,
-              }}
-            >
-              {tech.name}
-            </span>
+            <TechnologyChip key={tech.name} technology={tech} variant="stretched" />
           ))}
           {project.technologies.length > PREVIEW_TECHNOLOGIES && (
             <span className="flex items-center justify-center px-3 py-1 bg-foreground/10 rounded-full text-xs leading-tight text-center sm:flex-1 sm:basis-0 sm:min-w-fit sm:whitespace-nowrap">
@@ -102,16 +92,7 @@ export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCa
               <h4 className="font-medium mb-2">{t('technologiesUsed')}</h4>
               <div className="flex flex-wrap gap-2">
                 {project.technologies.map((tech) => (
-                  <span
-                    key={tech.name}
-                    className="px-2 py-1 rounded-full text-xs transition-colors"
-                    style={{
-                      backgroundColor: tint(tech.color),
-                      color: tech.color,
-                    }}
-                  >
-                    {tech.name}
-                  </span>
+                  <TechnologyChip key={tech.name} technology={tech} variant="compact" />
                 ))}
               </div>
             </div>
