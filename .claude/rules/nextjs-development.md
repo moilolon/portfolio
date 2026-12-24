@@ -100,8 +100,8 @@ component, or it ships to the browser.
   `alert` for errors): a hand-made overlay loses that. `Toast` shows no error
   below `sm`, where it would cover the window it is about: that window also says it, with
   `role="alert"`, next to where it failed, as `FormFooter` does. Below `sm` the top of `Modal`, with
-  its close button, stays in view while the rest scrolls (`scroll-pt` keeps what takes the focus from
-  under it: it follows the height of that top).
+  its close button, stays in view: only what is under it scrolls. It is not `sticky`, because WebKit
+  leaves what takes the focus with Tab under a sticky element.
 - `Modal` is given the buttons that open it (`openers`), one for each width of the page, and when it
   closes the focus goes to the one on screen. Not to what had the focus before: WebKit gives none to
   a button that is clicked, and the page may have changed its width. Each opening draws its children

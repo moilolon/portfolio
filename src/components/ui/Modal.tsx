@@ -117,12 +117,12 @@ export default function Modal({ isOpen, onClose, openers, title, closeLabel, chi
           tabIndex={-1}
           // While it fades out, nothing in it can take the focus
           inert={!isOpen}
-          className={`bg-card dark:border dark:border-border rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto max-sm:scroll-pt-18 max-sm:scroll-pb-2 transition-all duration-300 focus:outline-none ${
+          className={`bg-card dark:border dark:border-border rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto max-sm:flex max-sm:flex-col max-sm:overflow-hidden transition-all duration-300 focus:outline-none ${
             isOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
           }`}
         >
-          {/* Below `sm` it stays at the top while the rest scrolls, so that the window can always be closed */}
-          <div className="flex items-center justify-between px-6 pt-6 max-sm:sticky max-sm:top-0 max-sm:z-10 max-sm:bg-card max-sm:pb-3">
+          {/* Below `sm` only what is under it scrolls, so that the window can always be closed */}
+          <div className="flex items-center justify-between px-6 pt-6 max-sm:pb-3">
             <h2 id={titleId} className="text-2xl font-bold">{title}</h2>
             <button
               type="button"
@@ -133,7 +133,7 @@ export default function Modal({ isOpen, onClose, openers, title, closeLabel, chi
               <span className="sr-only">{closeLabel}</span>
             </button>
           </div>
-          <div key={opening} className="p-6 max-sm:pt-3">
+          <div key={opening} className="p-6 max-sm:pt-3 max-sm:overflow-y-auto max-sm:scroll-py-2">
             {children}
           </div>
         </div>
