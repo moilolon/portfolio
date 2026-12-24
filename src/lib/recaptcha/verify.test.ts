@@ -1,8 +1,9 @@
-import '../testing/services.ts';
+import { captureLogs, fakeServices } from '../testing/services.ts';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { beforeEach, describe, it, mock } from 'node:test';
+import type { RecaptchaVerdict } from './verify.ts';
 
-const { isAcceptedVisitor } = await import('./verify.ts');
+const { isAcceptedVisitor, verifyRecaptcha } = await import('./verify.ts');
 
 const verdict = { success: true, action: 'contact', score: 0.9 };
 
@@ -14,7 +15,7 @@ describe('isAcceptedVisitor', () => {
   });
 
   it('turns away a lower score', () => {
-    for (const score of [0.49, 0.1, 0]) {
+    for (const score of [0.499, 0.1, 0]) {
       assert.equal(isAcceptedVisitor({ ...verdict, score }), false, `score ${score}`);
     }
   });
@@ -32,5 +33,49 @@ describe('isAcceptedVisitor', () => {
   it('turns away a verdict without its action or its score', () => {
     assert.equal(isAcceptedVisitor({ success: true, score: 0.9 }), false);
     assert.equal(isAcceptedVisitor({ success: true, action: 'contact' }), false);
+  });
+
+  // Not a rule to keep, but what happens today: see the comment of the comparison
+  it('accepts a score that cannot be read as a number', () => {
+    assert.equal(isAcceptedVisitor({ ...verdict, score: 'abc' } as unknown as RecaptchaVerdict), true);
+  });
+});
+
+describe('verifyRecaptcha', () => {
+  beforeEach(() => mock.restoreAll());
+
+  it('sends the secret and the token to Google as a form, over HTTPS', async () => {
+    const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json(verdict));
+
+    assert.equal(await verifyRecaptcha('a&b=c'), true);
+    assert.equal(fetchMock.mock.callCount(), 1);
+
+    const [input, init] = fetchMock.mock.calls[0].arguments as unknown as Parameters<typeof fetch>;
+    const request = new Request(input, init);
+
+    assert.equal(request.url, 'https://www.google.com/recaptcha/api/siteverify');
+    assert.equal(request.method, 'POST');
+    assert.match(request.headers.get('content-type') ?? '', /^application\/x-www-form-urlencoded\b/);
+    assert.equal(await request.text(), 'secret=placeholder&response=a%26b%3Dc');
+  });
+
+  it('logs why a visitor was turned away, and never the token', async () => {
+    const cases = [
+      { body: { 'success': false, 'error-codes': ['bad-request'] }, reasons: ['bad-request'] },
+      { body: { ...verdict, action: 'login' }, reasons: ['action: \'login\'', 'score: 0.9'] },
+      { body: { ...verdict, score: 0.4 }, reasons: ['action: \'contact\'', 'score: 0.4'] },
+    ];
+
+    for (const { body, reasons } of cases) {
+      fakeServices({ verify: { body } });
+      const logs = captureLogs();
+
+      assert.equal(await verifyRecaptcha('visitor-token'), false);
+      assert.equal(logs.length, 1);
+      for (const reason of reasons) {
+        assert.ok(logs[0].line.includes(reason), `${reason} is not in the log: ${logs[0].line}`);
+      }
+      assert.ok(!logs[0].line.includes('visitor-token'), logs[0].line);
+    }
   });
 });

@@ -17,7 +17,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or

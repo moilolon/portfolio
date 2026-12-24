@@ -20,6 +20,8 @@ export function isAcceptedVisitor(verdict: RecaptchaVerdict): boolean {
   if (!verdict.success || verdict.action !== RECAPTCHA_CONTACT_ACTION) {
     return false;
   }
+  // Not the same as `>=`: a score that cannot be read as a number ('abc'), which Google does not
+  // document, is never below the minimum, so it is accepted. Turning it away would be a bugfix.
   return !((verdict.score ?? 0) < RECAPTCHA_MIN_SCORE);
 }
 
