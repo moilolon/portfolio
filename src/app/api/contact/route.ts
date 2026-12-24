@@ -3,51 +3,7 @@ import { sendContactNotification } from '@/lib/resend/contact';
 import { recordDelivery, saveContactMessage } from '@/lib/supabase/contact-messages';
 import { deliverMessage } from '@/lib/contact-delivery';
 import { CONTACT_HONEYPOT_FIELD, validateContact, type ContactApiError, type ContactErrors } from '@/lib/contact';
-import { RECAPTCHA_CONTACT_ACTION } from '@/lib/recaptcha';
-
-type RecaptchaVerification = {
-  'success': boolean;
-  'score'?: number;
-  'action'?: string;
-  'hostname'?: string;
-  'error-codes'?: string[];
-};
-
-// Minimum reCAPTCHA v3 score accepted (0.5 is moderate confidence)
-const RECAPTCHA_MIN_SCORE = 0.5;
-
-// Function to verify reCAPTCHA token
-async function verifyRecaptcha(token: string) {
-  const response = await fetch(
-    'https://www.google.com/recaptcha/api/siteverify',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: new URLSearchParams({
-        secret: process.env.RECAPTCHA_SECRET_KEY!,
-        response: token,
-      }),
-      signal: AbortSignal.timeout(5000),
-    },
-  );
-
-  const data: RecaptchaVerification = await response.json();
-
-  if (!data.success) {
-    console.error('reCAPTCHA verification failed:', data['error-codes']);
-    return false;
-  }
-
-  // The token must come from the contact form and look human enough
-  if (data.action !== RECAPTCHA_CONTACT_ACTION || (data.score ?? 0) < RECAPTCHA_MIN_SCORE) {
-    console.error('reCAPTCHA rejected:', { action: data.action, score: data.score });
-    return false;
-  }
-
-  return true;
-}
+import { verifyRecaptcha } from '@/lib/recaptcha/verify';
 
 // The API answers with codes, not texts: the form shows them in the visitor's language
 const reject = (error: ContactApiError, status: number, fields?: ContactErrors) =>

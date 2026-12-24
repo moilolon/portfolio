@@ -144,6 +144,7 @@ recaptcha:
     - changed-files:
           - any-glob-to-any-file:
                 - "src/lib/recaptcha.ts"
+                - "src/lib/recaptcha/**"
 
 # Languages and translations
 i18n:

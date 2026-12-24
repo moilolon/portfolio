@@ -5,7 +5,7 @@ import { beforeEach, describe, it, mock } from 'node:test';
 const { POST } = await import('./route.ts');
 
 const message = { name: 'Ada Lovelace', email: 'ada@example.com', subject: 'A question', message: 'Hi there' };
-const form = { ...message, recaptchaToken: 'token' };
+const form = { ...message, recaptchaToken: 'visitor-token' };
 
 const INSERT = 'POST /rest/v1/contact_messages?select=id';
 const UPDATE = 'PATCH /rest/v1/contact_messages?id=eq.new-id';
@@ -19,9 +19,9 @@ async function post(body: unknown, answers?: Partial<ServiceAnswers>) {
     method: 'POST',
     body: typeof body === 'string' ? body : JSON.stringify(body),
   }));
-  // Whatever happens, what the visitor wrote stays out of the logs
+  // Whatever happens, what the visitor wrote and the token stay out of the logs
   for (const { line } of logs) {
-    for (const value of Object.values(message)) {
+    for (const value of Object.values(form)) {
       assert.ok(!line.includes(value), `"${value}" is in the logs: ${line}`);
     }
   }
@@ -100,7 +100,7 @@ describe('POST /api/contact', () => {
   it('asks Google about the token of the visitor', async () => {
     const { bodyOf } = await post(form);
 
-    assert.deepEqual(bodyOf(VERIFY), { secret: 'placeholder', response: 'token' });
+    assert.deepEqual(bodyOf(VERIFY), { secret: 'placeholder', response: 'visitor-token' });
   });
 
   it('stores the message as pending, sends the email and records it as sent', async () => {
