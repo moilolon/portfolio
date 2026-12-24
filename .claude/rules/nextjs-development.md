@@ -17,7 +17,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -50,6 +50,7 @@ component, or it ships to the browser.
   language; section anchors are plain `<a href="#id">`.
 - The contact API answers with codes (`ContactApiError`, `ContactErrorCode` in
   `src/lib/contact.ts`), never with text: the form translates them.
+  A new `ContactApiError` needs its line in `src/lib/contact-outcome.ts`, or the build fails.
 
 ## The CV
 
@@ -75,7 +76,7 @@ component, or it ships to the browser.
 - Props typed with an `interface <Name>Props` next to the component; shared content types go
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
-  browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, TechnologiesTabs, ContactForm,
+  browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, TechnologiesTabs, ContactForm, Field,
   ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
@@ -144,7 +145,7 @@ component, or it ships to the browser.
 - A test file sits next to what it tests and imports it with its extension
   (`./contact.ts`), which Node requires. For that reason it can only reach modules without
   `@/` imports or JSX: keep the logic worth testing in plain `.ts` files.
-- The server modules of the contact form and its routes are the exception. Their tests import
+- The contact form's modules in `src/lib/` and its routes are the exception. Their tests import
   `src/lib/testing/services.ts` first, which resolves `@/` and `server-only` and answers for
   Supabase, Resend and Google, and then load the module with `await import()`. A test there
   reads the real requests and the logs, and none of the requests leaves the machine.

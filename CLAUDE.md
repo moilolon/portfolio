@@ -51,7 +51,7 @@ src/
 │   ├── sections/             # Information (with QuickLinks), Technologies, Experience, Projects, Training, AboutMe; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid)
 │   ├── modals/ContactModal.tsx
-│   ├── forms/ContactForm.tsx
+│   ├── forms/                # ContactForm (its state and markup), Field (label, control and error of each field)
 │   ├── ui/                   # Modal, Toast, ThemeToggle, LanguageSwitcher
 │   └── icons/<section>/      # SVG icon components, re-exported by an index.ts per folder
 ├── i18n/                     # next-intl: routing (locales), request (loads the messages), navigation (Link, router)
@@ -64,6 +64,8 @@ src/
 │   ├── constants/            # typed adapters over content/: get<Section>(locale), adding the icon and color of each technology; server only
 │   ├── i18n.ts               # the locales (en, es) and localize(), which picks one language out of the content
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
+│   ├── contact-request.ts    # browser: sends the contact form, with its reCAPTCHA token
+│   ├── contact-outcome.ts    # what the visitor is told for each answer to the contact form
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
 │   ├── supabase/             # server only: client.ts (secret key), contact-messages.ts (the only file that names the table)
