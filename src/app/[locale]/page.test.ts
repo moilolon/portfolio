@@ -45,7 +45,7 @@ describe('the layout of a language', () => {
     it('keeps the theme on screen when it is drawn in the browser', async () => {
       for (const locale of LOCALES) {
         for (const theme of ['light', 'dark']) {
-          globals.document = { documentElement: { dataset: { theme } } };
+          globals.document = { documentElement: { getAttribute: (name: string) => (name === 'data-theme' ? theme : null) } };
 
           assert.equal(await tagOf(locale), `<html lang="${locale}" data-theme="${theme}" class="scroll-smooth">`);
         }

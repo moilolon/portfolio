@@ -15,12 +15,13 @@ interface Visit {
 
 // The theme the script leaves in <html>, given what it finds in the browser
 function themeOf({ cookie = '', stored = {}, prefersDark = false }: Visit): string | undefined {
-  const page = { cookie, documentElement: { dataset: {} as { theme?: string } } };
+  const html = new Map<string, string>();
+  const page = { cookie, documentElement: { setAttribute: (name: string, value: string) => html.set(name, value) } };
   const storage = { getItem: (key: string) => (stored ? stored[key] ?? null : unavailable()) };
   const matchMedia = (query: string) => ({ matches: query === '(prefers-color-scheme: dark)' && prefersDark });
 
   new Function('document', 'localStorage', 'window', themeInitScript)(page, storage, { matchMedia });
-  return page.documentElement.dataset.theme;
+  return html.get('data-theme');
 }
 
 describe('themeInitScript', () => {

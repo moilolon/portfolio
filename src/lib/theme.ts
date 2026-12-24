@@ -3,6 +3,9 @@ import { isSharedHost, sharedCookieText } from './shared-cookie.ts';
 
 export type Theme = 'light' | 'dark';
 
+// The attribute of <html> that holds the theme. src/app/globals.css reads it by this same name
+export const THEME_ATTRIBUTE = 'data-theme';
+
 export const THEME_STORAGE_KEY = 'theme';
 
 // The theme is shared with the other sites under moilolon.com through a cookie of the
@@ -19,9 +22,9 @@ export const themeInitScript = `(function () {
     if (theme !== 'light' && theme !== 'dark') {
       theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.setAttribute('${THEME_ATTRIBUTE}', theme);
   } catch (e) {
-    document.documentElement.dataset.theme = 'light';
+    document.documentElement.setAttribute('${THEME_ATTRIBUTE}', 'light');
   }
 })();`;
 
