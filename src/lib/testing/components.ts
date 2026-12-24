@@ -34,7 +34,7 @@ export function draw<Props>(component: (props: Props) => ReactNode, props: Props
 const isElement = (node: ReactNode): node is Element => isValidElement(node);
 
 // Every element returned, at any depth, without entering the components among them
-const elementsOf = (node: ReactNode): Element[] => Children.toArray(node).filter(isElement)
+export const elementsOf = (node: ReactNode): Element[] => Children.toArray(node).filter(isElement)
   .flatMap((element) => [element, ...elementsOf(element.props.children)]);
 
 const textOf = (node: ReactNode): string => Children.toArray(node)

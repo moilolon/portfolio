@@ -18,7 +18,7 @@
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts` |
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
-| Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
+| Metadata / SEO, fonts, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (fonts, analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
 | Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, where a failure takes the focus in `src/lib/contact-form-focus.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
@@ -43,7 +43,7 @@ component, or it ships to the browser.
 - In a component: `useTranslations('<namespace>')` for the interface, in server and client
   components alike, and `get<Section>(useLocale())` for the content, in server components only.
 - `src/types/next-intl.d.ts` types the keys after `en.json`: a key missing there fails the build,
-  a key missing only in `es.json` does not, so add both at once.
+  a key missing only in `es.json` fails `src/messages/messages.test.ts`, so add both at once.
 - The language is remembered in the cookie `moilolon-lang`, shared with the other moilolon.com
   sites (`src/lib/lang.ts`), not in next-intl's own cookie, which is turned off. Only the language
   switcher writes it. `src/proxy.ts` (what Next.js called middleware before version 16) reads it for a URL without language and falls back to
@@ -162,7 +162,7 @@ component, or it ships to the browser.
   (`./contact.ts`), which Node requires. By itself it can only reach modules without `@/`
   imports or JSX: keep the logic worth testing in plain `.ts` files.
 - For the rest there is `src/lib/testing/modules.ts`, which resolves `@/` and `server-only` and
-  reads JSX. A test imports it first, or one of the two modules built on it, and then loads what
+  reads JSX. A test imports it first, or one of the three modules built on it, and then loads what
   it tests with `await import()`:
     - `services.ts`, for what calls a service or writes to the logs: it answers for Supabase,
       Resend and Google. A test there reads the real requests and the logs, and none of the
@@ -172,6 +172,9 @@ component, or it ships to the browser.
       effects, focus or styles, nothing that changes after an `await`, and it presses only what the
       component itself returns, not what is inside its child components. Those are tested on their
       own, as in `Projects.test.ts`.
+    - `pages.ts`, for the layout and the page of a language: it stands for what only a build gives
+      (fonts, styles, the server functions of next-intl) and gives what the page returns, without
+      drawing its components.
 - `recaptcha.ts`, next to them, stands for the script of reCAPTCHA in the browser: import it first
   too when what is tested sends the contact form. `focus.ts` stands for the elements and the focus of
   the page.
