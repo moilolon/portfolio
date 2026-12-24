@@ -38,7 +38,7 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 src/
 ├── app/
 │   ├── [locale]/layout.tsx   # <html lang>, fonts, metadata per language, theme init script, nav.js, analytics
-│   ├── [locale]/page.tsx     # composes Navbar + every section; prerendered as /en and /es
+│   ├── [locale]/page.tsx     # composes Navbar + Sections; prerendered as /en and /es
 │   ├── [locale]/not-found.tsx, [...rest]/  # the 404 page, in the language of the URL
 │   ├── [locale]/opengraph-image.tsx  # the card of a shared link, one per language, written at build time
 │   ├── sitemap.ts, robots.ts # /sitemap.xml (both languages) and /robots.txt
@@ -48,11 +48,11 @@ src/
 │   └── api/cron/contact/route.ts  # GET (Vercel Cron, daily): retry unsent notifications
 ├── components/
 │   ├── layouts/Navbar.tsx    # site switcher (<moilolon-nav>), section links, Contact button, theme toggle, account button (<moilolon-account>)
-│   ├── sections/             # Information (with QuickLinks), Technologies, Experience, Projects, Training, AboutMe; the three
+│   ├── sections/             # one component per section, and Sections, which draws them all in the order of lib/sections.ts; Information includes QuickLinks; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
 │   ├── modals/ContactModal.tsx
 │   ├── forms/                # ContactForm (its state and markup), Field (label, control and error of each field)
-│   ├── ui/                   # Modal, Toast, ThemeToggle, LanguageSwitcher
+│   ├── ui/                   # Section (the frame of a section), TechnologyChip, Modal, Toast, ThemeToggle, LanguageSwitcher
 │   └── icons/<section>/      # SVG icon components, re-exported by an index.ts per folder
 ├── i18n/                     # next-intl: routing (locales), request (loads the messages), navigation (Link, router)
 ├── messages/                 # the INTERFACE texts, en.json and es.json: menu, headings, form, errors
@@ -68,6 +68,7 @@ src/
 │   ├── contact-outcome.ts    # what the visitor is told for each answer to the contact form
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
+│   ├── sections.ts           # the ids of the sections, their order and which ones have the grey background
 │   ├── project-filters.ts    # the technology filters of the projects: their ranking, which are on screen, which projects each leaves
 │   ├── supabase/             # server only: client.ts (secret key), contact-messages.ts (the only file that names the table)
 │   ├── resend/               # client.ts, contact.ts (sends the notification), contact-email.ts (its subject, text and HTML, escaped)
