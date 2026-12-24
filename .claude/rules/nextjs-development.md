@@ -6,6 +6,7 @@
 | ------ | ---- |
 | A job, project, technology, degree, course, language, personal detail or About me text | `src/content/<section>.json`, typed by `src/types/<section>.ts` |
 | The color or icon of a technology | `src/lib/constants/technologies.tsx` (adapter over `src/content/`) |
+| Which project filters are offered, their order, what each one leaves | `src/lib/project-filters.ts` |
 | The look of the quick links | `src/components/sections/QuickLinks.tsx` |
 | A project screenshot or the avatar | `public/projects/`, `public/avatar.jpg` |
 | What the CV says | the same `src/content/` files; phone and birth date in `src/content/cv.json` |
@@ -75,8 +76,8 @@ component, or it ships to the browser.
 - Props typed with an `interface <Name>Props` next to the component; shared content types go
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
-  browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, TechnologiesTabs, ContactForm,
-  ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
+  browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
+  ContactForm, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
