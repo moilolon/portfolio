@@ -79,7 +79,7 @@ component, or it ships to the browser.
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
   browser APIs — today: Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
-  ContactForm, Field, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
+  ContactForm, Field, FormFooter, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
@@ -97,8 +97,9 @@ component, or it ships to the browser.
   to go away, as in the mobile menu, focus one that stays before opening. Each opening draws its
   children anew, and what they leave pending goes through `runAfter()` with a signal aborted when
   they unmount, so that it cannot act on the next window.
-- A form refused with errors in its fields takes the focus to the first of them, once the error is
-  drawn: the error describes its field, and that is when a screen reader tells it.
+- A form that fails puts the focus where a screen reader reads what went wrong, once it is drawn:
+  on the first field with an error, which describes that field, or on the button when no field is
+  wrong, since a disabled button loses the focus. Only the first takes it from another element.
 - A callback prop used inside an effect goes through `useEffectEvent`, as in `Modal` and `Toast`.
   As a dependency it would run the effect again on every render of the parent, since parents
   pass a new function each time: that is what restarted the countdown of the toast.

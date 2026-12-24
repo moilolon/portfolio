@@ -16,27 +16,36 @@ const invalid: ContactOutcome = {
   offerEmail: false,
 };
 
-describe('the field to correct', () => {
-  it('is the first one on screen, whatever the order of the errors', () => {
-    assert.deepEqual(refuse(filled, { message: 'required', subject: 'required' }).toCorrect, { field: 'subject' });
-    assert.deepEqual(receiveOutcome(sending, invalid).toCorrect, { field: 'email' });
+describe('where the focus goes after a failure', () => {
+  it('is the first field to correct on screen, whatever the order of the errors', () => {
+    assert.deepEqual(refuse(filled, { message: 'required', subject: 'required' }).focusOn, { target: 'subject' });
+    assert.deepEqual(receiveOutcome(sending, invalid).focusOn, { target: 'email' });
   });
 
-  it('is asked for again when the same field is refused again', () => {
-    const first = refuse(filled, { email: 'invalidEmail' });
+  it('is the button that sends when no field is wrong', () => {
+    assert.deepEqual(receiveOutcome(sending, failed).focusOn, { target: 'send' });
+    assert.deepEqual(receiveOutcome(sending, { ...invalid, errors: {} }).focusOn, { target: 'send' });
+  });
 
-    assert.notEqual(refuse(first, { email: 'invalidEmail' }).toCorrect, first.toCorrect);
+  it('is asked for again when it fails again in the same place', () => {
+    const field = refuse(filled, { email: 'invalidEmail' });
+    const button = receiveOutcome(sending, failed);
+
+    assert.notEqual(refuse(field, { email: 'invalidEmail' }).focusOn, field.focusOn);
+    assert.notEqual(receiveOutcome(button, failed).focusOn, button.focusOn);
   });
 
   it('is not asked for again while typing', () => {
     const refused = refuse(filled, { name: 'required', email: 'invalidEmail' });
 
-    assert.equal(changeField(refused, 'name', 'A').toCorrect, refused.toCorrect);
+    assert.equal(changeField(refused, 'name', 'A').focusOn, refused.focusOn);
   });
 
-  it('is none when nothing in the fields is wrong', () => {
-    assert.equal(receiveOutcome(sending, failed).toCorrect, null);
-    assert.equal(startSending(refuse(filled, { name: 'required' })).toCorrect, null);
+  it('is nowhere while the message is sent, and once it is sent', () => {
+    const again = startSending(refuse(filled, { name: 'required' }));
+
+    assert.equal(again.focusOn, null);
+    assert.equal(receiveOutcome(again, { sent: true, message: 'success' }).focusOn, null);
   });
 });
 

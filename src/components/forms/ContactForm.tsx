@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Toast from '@/components/ui/Toast';
 import Field, { type FieldDefinition } from '@/components/forms/Field';
+import FormFooter from '@/components/forms/FormFooter';
 import { CONTACT_HONEYPOT_FIELD, validateContact } from '@/lib/contact';
 import {
   changeField,
@@ -15,7 +16,7 @@ import {
 } from '@/lib/contact-form-state';
 import { prepareContactRequest, sendContactMessage } from '@/lib/contact-request';
 import { runAfter } from '@/lib/run-after';
-import { EmailIcon, LoadingSpinnerIcon, MessageIcon, UserIcon } from '@/components/icons/forms';
+import { EmailIcon, MessageIcon, UserIcon } from '@/components/icons/forms';
 
 interface ContactFormProps {
   // The address offered when a message cannot be sent
@@ -31,12 +32,10 @@ const FIELDS: FieldDefinition[] = [
   { field: 'message', control: { rows: 4 } },
 ];
 
-const linkClass = 'text-blue-500 hover:text-blue-600';
-
 export default function ContactForm({ contactEmail, onSuccess }: ContactFormProps) {
   const t = useTranslations('contact');
   const [state, setState] = useState(INITIAL_STATE);
-  const { values, errors, isSending, offerEmail, notice, toCorrect } = state;
+  const { values, errors, isSending, offerEmail, notice, focusOn } = state;
   const [honeypot, setHoneypot] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
   // Aborted when the form goes away with its window
@@ -51,12 +50,17 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
     return () => life.abort();
   }, []);
 
-  // Once the error is drawn, so that it is read with the field
+  // Once what failed is drawn, so that it is read with the element that takes the focus
   useEffect(() => {
-    if (toCorrect) {
-      formRef.current?.querySelector<HTMLElement>(`[name="${toCorrect.field}"]`)?.focus();
+    if (focusOn?.target === 'send') {
+      // The button lost the focus while it was disabled. Whoever went on to another place stays there.
+      if (document.activeElement === document.body) {
+        formRef.current?.querySelector<HTMLElement>('[type="submit"]')?.focus();
+      }
+    } else if (focusOn) {
+      formRef.current?.querySelector<HTMLElement>(`[name="${focusOn.target}"]`)?.focus();
     }
-  }, [toCorrect]);
+  }, [focusOn]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,46 +108,7 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
         />
       </div>
 
-      {offerEmail && (
-        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm">
-          {t.rich('fallback', {
-            email: () => (
-              <a href={`mailto:${contactEmail}`} className={`font-medium ${linkClass}`}>
-                {contactEmail}
-              </a>
-            ),
-          })}
-        </p>
-      )}
-
-      <div>
-        <button
-          type="submit"
-          disabled={isSending}
-          className="inline-flex w-full justify-center py-2.5 px-6 border border-transparent shadow-sm text-sm font-medium rounded-full text-background bg-foreground hover:bg-foreground/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-card focus:ring-foreground disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200"
-        >
-          {isSending ? (
-            <span className="flex items-center">
-              <LoadingSpinnerIcon className="-ml-1 mr-2 text-current" />
-              {t('sending')}
-            </span>
-          ) : t('send')}
-        </button>
-        <small className="block text-xs text-foreground/60 mt-4">
-          {t.rich('recaptcha', {
-            privacy: (chunks) => (
-              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className={linkClass}>
-                {chunks}
-              </a>
-            ),
-            terms: (chunks) => (
-              <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className={linkClass}>
-                {chunks}
-              </a>
-            ),
-          })}
-        </small>
-      </div>
+      <FormFooter isSending={isSending} offeredEmail={offerEmail ? contactEmail : undefined} />
 
       {notice.isVisible && (
         <Toast
