@@ -9,6 +9,9 @@ export type Technology = {
   color: string;
 };
 
+// What a chip shows of a technology: all that jobs, projects and filters carry of it
+export type TechnologyLabel = Pick<Technology, 'name' | 'color'>;
+
 export type TechnologyCategory = {
   category: string;
   items: Technology[];

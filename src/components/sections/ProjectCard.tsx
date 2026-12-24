@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
-import { GithubIcon, LiveIcon } from '@/components/icons/projects';
+import { GithubIcon } from '@/components/icons/information';
+import { LiveIcon } from '@/components/icons/projects';
 import TechnologyChip from '@/components/ui/TechnologyChip';
 import type { Project } from '@/types/projects';
 

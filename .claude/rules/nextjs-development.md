@@ -11,11 +11,12 @@
 | A project screenshot or the avatar | `public/projects/`, `public/avatar.jpg` |
 | What the CV says | the same `src/content/` files; phone and birth date in `src/content/cv.json` |
 | How the CV looks, its section titles | `src/lib/cv/CvDocument.tsx`, the `cv` namespace of `src/messages/` |
+| The name or the address of the CV | `src/lib/cv/file-name.ts` |
 | How a section looks or behaves | `src/components/sections/<Section>.tsx` |
 | The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path there |
 | A new section | its id in `SECTIONS` (`src/lib/sections.ts`), a component in `sections/` drawn inside `ui/Section`, added to `Sections.tsx`, and a link in `Navbar.tsx` |
 | The order of the sections or their backgrounds | `src/lib/sections.ts`; the menu does not read it, so change the order of `navItems` in `Navbar.tsx` too |
-| An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts` |
+| An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts`; one that another section already draws is imported from there |
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (fonts, analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
