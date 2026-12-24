@@ -64,6 +64,7 @@ src/
 │   ├── constants/            # typed adapters over content/: get<Section>(locale), adding the icon and color of each technology; server only
 │   ├── i18n.ts               # the locales (en, es) and localize(), which picks one language out of the content
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
+│   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
 │   ├── supabase/             # server only: client.ts (secret key), contact-messages.ts (the only file that names the table)
 │   ├── resend/               # client.ts, contact.ts (sends the notification), contact-email.ts (its subject, text and HTML, escaped)

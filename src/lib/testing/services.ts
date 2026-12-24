@@ -48,8 +48,26 @@ export interface ServiceCall {
   body: unknown;
 }
 
-// What a service answers. An Error stands for a service that cannot be reached.
-export type ServiceAnswer = { status?: number; body: unknown } | Error;
+// What a service answers: a body sent as JSON, or a raw text. An Error stands for a service that
+// cannot be reached.
+export type ServiceAnswer = { status?: number; body: unknown } | { status?: number; raw: string } | Error;
+
+// Every way a service can fail while quoting what the visitor wrote: refused as Postgres and as
+// Resend do, with an answer that is not JSON, and with no answer at all
+export function failuresQuoting(quote: string): ServiceAnswer[] {
+  return [
+    {
+      status: 400,
+      body: { code: '23514', message: quote, details: `Failing row contains (${quote}).`, hint: quote },
+    },
+    { status: 422, body: { statusCode: 422, name: 'validation_error', message: quote } },
+    // Even in the fields that should hold an identifier
+    { status: 422, body: { statusCode: quote, name: quote, code: quote, message: quote } },
+    { status: 502, raw: quote },
+    { status: 200, raw: quote },
+    new TypeError(quote, { cause: Object.assign(new Error(quote), { code: 'ECONNRESET' }) }),
+  ];
+}
 
 export interface ServiceAnswers {
   verify: ServiceAnswer;
@@ -113,9 +131,9 @@ export function fakeServices(answers: Partial<ServiceAnswers> = {}): ServiceCall
     if (answer instanceof Error) {
       throw answer;
     }
-    const { status = 200, body } = answer;
-    return new Response(body === null ? null : JSON.stringify(body), {
-      status,
+    const text = 'raw' in answer ? answer.raw : answer.body === null ? null : JSON.stringify(answer.body);
+    return new Response(text, {
+      status: answer.status ?? 200,
       headers: { 'Content-Type': 'application/json' },
     });
   };

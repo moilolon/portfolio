@@ -1,4 +1,4 @@
-import { captureLogs, fakeServices, type ServiceAnswers } from '../../../lib/testing/services.ts';
+import { captureLogs, failuresQuoting, fakeServices, type ServiceAnswers } from '../../../lib/testing/services.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 
@@ -29,6 +29,7 @@ async function post(body: unknown, answers?: Partial<ServiceAnswers>) {
     status: response.status,
     answer: await response.json(),
     logs: logs.map(({ title }) => title),
+    lines: logs.map(({ line }) => line),
     requests: calls.map(({ request }) => request),
     bodyOf: (request: string) => calls.find((call) => call.request === request)?.body,
   };
@@ -185,5 +186,61 @@ describe('POST /api/contact', () => {
     assert.equal(status, 500);
     assert.deepEqual(answer, { error: 'internal' });
     assert.deepEqual(requests, [VERIFY]);
+  });
+
+  // post() checks each line of the log
+  it('keeps the visitor out of the logs when the error of a service quotes them', async () => {
+    const quote = Object.values(form).join(', ');
+
+    for (const service of ['verify', 'insert', 'email', 'update'] as const) {
+      for (const failure of failuresQuoting(quote)) {
+        const { logs } = await post(form, { [service]: failure });
+
+        // An update is not read when it succeeds
+        if (service !== 'update' || failure instanceof Error || failure.status !== 200) {
+          assert.equal(logs.length, 1, `${service}: ${logs}`);
+        }
+      }
+    }
+  });
+
+  it('keeps the token and the visitor out of the logs when Google repeats them in its verdict', async () => {
+    for (const value of Object.values(form)) {
+      for (const success of [true, false]) {
+        const body = { success, 'action': value, 'score': value, 'error-codes': [value] };
+        const { status, logs } = await post(form, { verify: { body } });
+
+        assert.equal(status, 400);
+        assert.equal(logs.length, 1);
+      }
+    }
+  });
+
+  it('logs what identifies each failure', async () => {
+    const [refusedRow, refusedEmail] = failuresQuoting('');
+    const unreachable = failuresQuoting('').at(-1);
+    const cases: [Partial<ServiceAnswers>, string[]][] = [
+      [{ insert: refusedRow }, ['23514', '400']],
+      [{ insert: unreachable }, ['status: 0']],
+      [{ update: refusedRow }, ['new-id', '23514', '400']],
+      [{ email: refusedEmail }, ['validation_error', '422']],
+      [{ verify: unreachable }, ['TypeError', 'ECONNRESET']],
+    ];
+
+    for (const [answers, details] of cases) {
+      const { lines } = await post(form, answers);
+
+      for (const detail of details) {
+        assert.ok(lines[0].includes(detail), `${detail} is not in the log: ${lines[0]}`);
+      }
+    }
+  });
+
+  it('refuses an email address that would reach more than one, and calls no service', async () => {
+    const { status, answer, requests } = await post({ ...form, email: 'a,b@evil.test' });
+
+    assert.equal(status, 400);
+    assert.deepEqual(answer, { error: 'validation', fields: { email: 'invalidEmail' } });
+    assert.deepEqual(requests, []);
   });
 });

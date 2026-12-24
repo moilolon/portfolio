@@ -34,4 +34,24 @@ describe('sendContactNotification', () => {
       assert.deepEqual(logs.map(({ title }) => title), ['Email error:']);
     }
   });
+
+  it('leaves out a reply address that is not a single one', async () => {
+    const addresses = [
+      'a,b@evil.test',
+      'a;b@evil.test',
+      'Ada <ada@example.com>',
+      '"a,b"@evil.test',
+      'a b@evil.test',
+      'ada@example.com\r\nBcc: b@evil.test',
+      'ada@example.com, b@evil.test',
+      '',
+    ];
+
+    for (const email of addresses) {
+      const calls = fakeServices();
+
+      assert.equal(await sendContactNotification({ ...message, email }), true);
+      assert.ok(!('reply_to' in (calls[0].body as object)), email);
+    }
+  });
 });
