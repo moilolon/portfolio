@@ -7,7 +7,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { routing } from '@/i18n/routing';
-import { SITE_URL } from '@/lib/site';
+import { getPersonalInfo } from '@/lib/constants/information';
+import { pageMetadata } from '@/lib/page-metadata';
 import { themeInitScript } from '@/lib/theme';
 import '../globals.css';
 
@@ -37,37 +38,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
   }
   const t = await getTranslations({ locale, namespace: 'metadata' });
 
-  return {
-    metadataBase: new URL(SITE_URL),
-    title: t('title'),
-    description: t('description'),
-    keywords: ['Salesforce Commerce Cloud', 'SFCC', 'SFRA', 'Salesforce developer', 'e-commerce', 'full stack', 'Node.js', 'JavaScript', 'Java', 'portfolio', 'A Coruña'],
-    authors: [{ name: 'moilolon' }],
-    creator: 'Moisés López López',
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        ...Object.fromEntries(routing.locales.map((language) => [language, `/${language}`])),
-        // Without a language the proxy chooses one
-        'x-default': '/',
-      },
-    },
-    // The card of a shared link; its image is opengraph-image.tsx
-    openGraph: {
-      type: 'profile',
-      url: `/${locale}`,
-      siteName: 'moilolon',
-      title: t('title'),
-      description: t('description'),
-      locale,
-      alternateLocale: routing.locales.filter((language) => language !== locale),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('title'),
-      description: t('description'),
-    },
-  };
+  return pageMetadata(locale, getPersonalInfo(locale), t);
 }
 
 export default async function LocaleLayout({

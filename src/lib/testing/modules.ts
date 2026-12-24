@@ -27,8 +27,8 @@ registerHooks({
     if (specifier === 'server-only') {
       return inline('');
     }
-    if (specifier === 'next/server') {
-      return nextResolve('next/server.js', context);
+    if (specifier === 'next/server' || specifier === 'next/og') {
+      return nextResolve(`${specifier}.js`, context);
     }
     if (NEXT_COMPONENTS.includes(specifier)) {
       const { url } = nextResolve(`${specifier}.js`, context);

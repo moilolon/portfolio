@@ -78,7 +78,8 @@ src/
 │   ├── shared-cookie.ts      # the text of the cookies shared with the other moilolon.com sites, and which hosts are theirs
 │   ├── lang.ts               # the language: which path has one, and the shared cookie that remembers it
 │   ├── testing/              # tests only: modules.ts (loads the site's modules in Node), services.ts (stand-ins of the services),
-│   │                         #   components.ts (draws a component to HTML), recaptcha.ts (its script in the browser)
+│   │                         #   components.ts (draws a component to HTML), pages.ts (runs the layout and the page), recaptcha.ts (its script in the browser)
+│   ├── page-metadata.ts      # what the page tells search engines and shared links, built from the profile
 │   ├── site.ts               # SITE_URL, the base of every absolute URL
 │   ├── theme.ts              # inline script that sets <html data-theme> before paint
 │   └── colors.ts             # tint() for technology chip backgrounds
