@@ -26,7 +26,7 @@ describe('FormFooter', () => {
       ['genericError', 'Something went wrong. Please try again in a moment.'],
     ] as const) {
       const html = draw(FormFooter, { ...quiet, undelivered: { reason, email: 'owner@example.com' } });
-      const [, classes, said] = html.match(/<p [^>]*role="alert"[^>]*><span class="([^"]*)">(.*?) <\/span>Your message/) ?? [];
+      const [, classes, said] = html.match(/<p [^>]*role="alert"[^>]*><span id="small-screen-failure" class="([^"]*)">(.*?) <\/span>Your message/) ?? [];
 
       assert.equal(said, sentence);
       assert.equal(classes, 'sm:hidden');
@@ -37,7 +37,7 @@ describe('FormFooter', () => {
 
   it('asks to check the fields only where the notice that says it is not shown', () => {
     const html = draw(FormFooter, { ...quiet, asksToCheckFields: true });
-    const [, classes, text] = html.match(/<p id="check-fields" role="alert" class="([^"]*)">(.*?)<\/p>/) ?? [];
+    const [, classes, text] = html.match(/<p id="small-screen-failure" role="alert" class="([^"]*)">(.*?)<\/p>/) ?? [];
 
     assert.equal(text, 'Please check the highlighted fields');
     assert.deepEqual(classes.split(' ').filter((name) => /hidden/.test(name)), ['sm:hidden']);

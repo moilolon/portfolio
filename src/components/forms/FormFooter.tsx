@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { LoadingSpinnerIcon } from '@/components/icons/forms';
-import { CHECK_FIELDS_ID } from '@/lib/contact-form-focus';
+import { SMALL_SCREEN_ID } from '@/lib/contact-form-focus';
 import type { FooterView } from '@/lib/contact-form-view';
 
 const FAILURE_ID = 'send-error';
@@ -21,7 +21,7 @@ export default function FormFooter({ isSending, undelivered, asksToCheckFields }
           an earlier message; below, where it would push the fields away, it does not. */}
       {undelivered && (
         <p id={reason && FAILURE_ID} role="alert" className={reason ? failureClass : `max-sm:hidden ${failureClass}`}>
-          {reason && <span className="sm:hidden">{`${t(reason)} `}</span>}
+          {reason && <span id={SMALL_SCREEN_ID} className="sm:hidden">{`${t(reason)} `}</span>}
           {t.rich('fallback', {
             email: () => (
               <a href={`mailto:${undelivered.email}`} className={`font-medium ${linkClass}`}>
@@ -32,7 +32,7 @@ export default function FormFooter({ isSending, undelivered, asksToCheckFields }
         </p>
       )}
       {asksToCheckFields && (
-        <p id={CHECK_FIELDS_ID} role="alert" className={`sm:hidden ${failureClass}`}>{t('checkFields')}</p>
+        <p id={SMALL_SCREEN_ID} role="alert" className={`sm:hidden ${failureClass}`}>{t('checkFields')}</p>
       )}
 
       <div>
