@@ -6,19 +6,9 @@
   color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #1f2937;
-  --accent: #8b5cf6;
-  --accent-foreground: #ffffff;
-  --muted: #f3f4f6;
   --muted-foreground: #6b7280;
   --card: #ffffff;
-  --card-foreground: #171717;
   --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #3b82f6;
 }
 
 @theme inline {
@@ -64,19 +54,9 @@ moilolon-account {
   color-scheme: dark;
   --background: #0a0a0a;
   --foreground: #ededed;
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
-  --secondary: #1f2937;
-  --secondary-foreground: #f3f4f6;
-  --accent: #8b5cf6;
-  --accent-foreground: #ffffff;
-  --muted: #1f2937;
   --muted-foreground: #9ca3af;
   --card: #18181b;
-  --card-foreground: #ededed;
   --border: #3f3f46;
-  --input: #3f3f46;
-  --ring: #3b82f6;
 }
 
 body {
@@ -134,14 +114,6 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--foreground);
-}
-
-/* Line clamp utility */
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 /* Hide reCAPTCHA badge */

@@ -1,7 +1,7 @@
 import 'server-only';
 import content from '@/content/technologies.json';
 import { localize, type Locale } from '@/lib/i18n';
-import type { Technology, TechnologyCategory, TechnologyUsage } from '@/types/technologies';
+import type { Technology, TechnologyCategory, TechnologyLabel, TechnologyUsage } from '@/types/technologies';
 import {
   NextIcon,
   TypeScriptIcon,
@@ -82,7 +82,7 @@ const styles: Record<string, Pick<Technology, 'icon' | 'color'>> = {
 };
 
 // Every technology with its style, whatever its category
-const all: Pick<Technology, 'name' | 'color'>[] = content.flatMap(({ items }) => items).map(({ name }) => {
+const all: TechnologyLabel[] = content.flatMap(({ items }) => items).map(({ name }) => {
   const style = styles[name];
   if (!style) {
     throw new Error(`Technology "${name}" has no style in src/lib/constants/technologies.tsx`);
@@ -102,7 +102,7 @@ export function getTechnologies(locale: Locale): TechnologyCategory[] {
 }
 
 // Resolves the technology names of a job or a project to their name and chip color
-export function findTechnologies(names: string[]): Pick<Technology, 'name' | 'color'>[] {
+export function findTechnologies(names: string[]): TechnologyLabel[] {
   return names.map((name) => {
     const found = all.find((technology) => technology.name === name);
     if (!found) {

@@ -37,7 +37,7 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 ```text
 src/
 ├── app/
-│   ├── [locale]/layout.tsx   # <html lang>, fonts, metadata per language, theme init script, nav.js, analytics
+│   ├── [locale]/layout.tsx   # fonts, metadata per language, theme init script, nav.js, analytics
 │   ├── [locale]/page.tsx     # composes Navbar + Sections; prerendered as /en and /es
 │   ├── [locale]/not-found.tsx, [...rest]/  # the 404 page, in the language of the URL
 │   ├── [locale]/opengraph-image.tsx  # the card of a shared link, one per language, written at build time
@@ -47,6 +47,7 @@ src/
 │   ├── api/contact/route.ts  # POST: validate → reCAPTCHA → Supabase insert → Resend email
 │   └── api/cron/contact/route.ts  # GET (Vercel Cron, daily): retry unsent notifications
 ├── components/
+│   ├── layouts/Html.tsx      # <html>, with its language and the theme on screen
 │   ├── layouts/Navbar.tsx    # site switcher (<moilolon-nav>), section links, Contact button, theme toggle, account button (<moilolon-account>)
 │   ├── sections/             # one component per section, and Sections, which draws them all in the order of lib/sections.ts; Information includes QuickLinks; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
@@ -78,7 +79,7 @@ src/
 │   ├── resend/               # client.ts, contact.ts (sends the notification), contact-email.ts (its subject, text and HTML, escaped)
 │   ├── recaptcha.ts          # browser: reCAPTCHA v3 loader + action name shared with the API
 │   ├── recaptcha/verify.ts   # server only: asks Google about the token and decides (action and score)
-│   ├── cv/CvDocument.tsx     # the layout of the CV as a PDF (server only)
+│   ├── cv/                   # CvDocument.tsx (the layout of the CV as a PDF, server only), file-name.ts (its name and address, per language)
 │   ├── shared-cookie.ts      # the text of the cookies shared with the other moilolon.com sites, and which hosts are theirs
 │   ├── lang.ts               # the language: which path has one, and the shared cookie that remembers it
 │   ├── testing/              # tests only: modules.ts (loads the site's modules in Node), services.ts (stand-ins of the services),
