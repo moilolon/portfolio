@@ -57,7 +57,7 @@ describe('readContactAnswer', () => {
   });
 
   it('answers the generic error when the body is not the expected one', () => {
-    const bodies = [undefined, null, 'text', 7, [], {}, { error: null }, { error: 'new_code' }, { error: 'toString' }, { error: ['internal'] }, { error: { code: 'validation' } }];
+    const bodies = [undefined, null, 'text', 7, [], {}, { error: null }, { error: 'new_code' }, { error: 'toString' }, { error: ['validation'] }, { error: { code: 'validation' } }];
 
     for (const body of bodies) {
       assert.deepEqual(readContactAnswer(500, body), generic, JSON.stringify(body));
