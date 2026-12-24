@@ -25,7 +25,7 @@ const errors = (html: string) => [...html.matchAll(/<p id="[^"]*"[^>]*>([^<]*)<\
 const button = (html: string) => html.match(/<button[^>]*>.*?<\/button>/)?.[0] ?? '';
 
 // What the form does once the answer arrives does not reach the HTML, which is already drawn: here
-// only the request and the closing of the window can be seen
+// only the request can be seen. The rest is in contact-form-state.test.ts and contact-form-focus.test.ts
 describe('ContactForm', () => {
   const request = mock.fn<typeof fetch>();
   const answer = (status: number, body: unknown) =>
@@ -35,12 +35,8 @@ describe('ContactForm', () => {
     request.mock.resetCalls();
     answer(200, { success: true });
     mock.method(globalThis, 'fetch', request);
-    mock.timers.enable({ apis: ['setTimeout'] });
   });
-  afterEach(() => {
-    mock.timers.reset();
-    mock.restoreAll();
-  });
+  afterEach(() => mock.restoreAll());
 
   it('asks for the name, the email, the subject and the message', () => {
     const controls = [...draw(ContactForm, props).matchAll(/<(input|textarea) id="(\w+)"[^>]*>/g)];
@@ -95,27 +91,5 @@ describe('ContactForm', () => {
       contact_reference: 'bot',
       recaptchaToken: 'visitor-token',
     }]);
-  });
-
-  it('closes the window two seconds after the message is sent', async () => {
-    const onSuccess = mock.fn();
-    draw(ContactForm, { ...props, onSuccess }, [...filled, send]);
-    await setImmediate();
-
-    mock.timers.tick(1999);
-    assert.equal(onSuccess.mock.callCount(), 0);
-    mock.timers.tick(1);
-    assert.equal(onSuccess.mock.callCount(), 1);
-  });
-
-  it('leaves the window open when the message is not sent', async () => {
-    const onSuccess = mock.fn();
-    answer(500, { error: 'internal' });
-    draw(ContactForm, { ...props, onSuccess }, [...filled, send]);
-    await setImmediate();
-
-    assert.equal(request.mock.callCount(), 1);
-    mock.timers.tick(10000);
-    assert.equal(onSuccess.mock.callCount(), 0);
   });
 });

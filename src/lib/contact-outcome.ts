@@ -47,7 +47,12 @@ export function readContactAnswer(status: number, body?: unknown): ContactOutcom
   if (!isApiError(error)) {
     return failure('genericError');
   }
-  return { ...REJECTIONS[error], errors: error === 'validation' ? readContactErrors(fields) : {} };
+  if (error !== 'validation') {
+    return REJECTIONS[error];
+  }
+  const errors = readContactErrors(fields);
+  // With no field to point at, there is nothing the visitor can correct
+  return Object.keys(errors).length > 0 ? { ...REJECTIONS.validation, errors } : failure('genericError');
 }
 
 // What stopped a message before any answer: the reCAPTCHA script, usually because of a content

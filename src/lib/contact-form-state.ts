@@ -3,19 +3,31 @@ import type { ContactOutcome } from '@/lib/contact-outcome';
 
 // What the contact form shows, and how it changes with each step. Pure: the form draws it.
 
+// Where the focus goes after a failure, because a screen reader reads there what went wrong: the
+// first field to correct or, when no field is wrong, the button that sends
+export interface FocusRequest {
+  target: ContactField | 'send';
+  // Whether it also leaves the control the message was sent from. Not to go to the button, which
+  // only recovers a focus that was lost, nor when the visitor has gone on typing.
+  leavesSender: boolean;
+}
+
 export interface ContactFormState {
   values: ContactData;
   errors: ContactErrors;
   isSending: boolean;
+  // Whether something was typed while the message was being sent
+  hasTypedMeanwhile: boolean;
   // Whether the message could not be sent from here, to offer the email address instead
   offerEmail: boolean;
   // The last notice. Its id is new each time: a notice like the one before is another one, which
   // is announced again and has its whole time on screen.
   notice: { id: number; isVisible: boolean; message: ContactOutcome['message']; type: 'success' | 'error' };
-  // Where the focus goes after a failure, because a screen reader reads there what went wrong: the
-  // first field to correct or, when no field is wrong, the button that sends. A new object for each
-  // failure, even in the same place.
-  focusOn: { target: ContactField | 'send' } | null;
+  // A new object for each failure, even in the same place
+  focusOn: FocusRequest | null;
+  // How long the window stays open, in milliseconds, once the message is sent: the time to read the
+  // confirmation. Null when it is not going to close.
+  closesIn: number | null;
 }
 
 const EMPTY_FORM: ContactData = { name: '', email: '', subject: '', message: '' };
@@ -24,33 +36,37 @@ export const INITIAL_STATE: ContactFormState = {
   values: EMPTY_FORM,
   errors: {},
   isSending: false,
+  hasTypedMeanwhile: false,
   offerEmail: false,
   notice: { id: 0, isVisible: false, message: 'success', type: 'success' },
   focusOn: null,
+  closesIn: null,
 };
 
 // The order of the fields on screen is the one of their limits
-function placeOfFailure(errors: ContactErrors): ContactFormState['focusOn'] {
+function placeOfFailure(errors: ContactErrors, hasTypedMeanwhile: boolean): FocusRequest {
   const field = (Object.keys(CONTACT_LIMITS) as ContactField[]).find((name) => errors[name]);
-  return { target: field ?? 'send' };
+  return field ? { target: field, leavesSender: !hasTypedMeanwhile } : { target: 'send', leavesSender: false };
 }
 
-// Typing in a field takes its error away
+// Typing in a field takes its error away, and keeps the window open: it is another message
 export function changeField(state: ContactFormState, field: ContactField, value: string): ContactFormState {
   return {
     ...state,
     values: { ...state.values, [field]: value },
     errors: { ...state.errors, [field]: undefined },
+    hasTypedMeanwhile: state.isSending,
+    closesIn: null,
   };
 }
 
 // The message was not sent: these are the errors in its fields, if any
 export function refuse(state: ContactFormState, errors: ContactErrors): ContactFormState {
-  return { ...state, errors, focusOn: placeOfFailure(errors) };
+  return { ...state, errors, focusOn: placeOfFailure(errors, state.hasTypedMeanwhile), hasTypedMeanwhile: false };
 }
 
 export function startSending(state: ContactFormState): ContactFormState {
-  return { ...state, errors: {}, isSending: true, offerEmail: false, focusOn: null };
+  return { ...state, errors: {}, isSending: true, offerEmail: false, focusOn: null, closesIn: null };
 }
 
 export function receiveOutcome(state: ContactFormState, outcome: ContactOutcome): ContactFormState {
@@ -66,7 +82,7 @@ export function receiveOutcome(state: ContactFormState, outcome: ContactOutcome)
   };
 
   return outcome.sent
-    ? { ...next, values: EMPTY_FORM, errors: {} }
+    ? { ...next, values: EMPTY_FORM, errors: {}, hasTypedMeanwhile: false, closesIn: 2000 }
     : { ...refuse(next, outcome.errors), offerEmail: outcome.offerEmail };
 }
 

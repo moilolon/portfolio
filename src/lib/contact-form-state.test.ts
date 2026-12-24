@@ -18,13 +18,21 @@ const invalid: ContactOutcome = {
 
 describe('where the focus goes after a failure', () => {
   it('is the first field to correct on screen, whatever the order of the errors', () => {
-    assert.deepEqual(refuse(filled, { message: 'required', subject: 'required' }).focusOn, { target: 'subject' });
-    assert.deepEqual(receiveOutcome(sending, invalid).focusOn, { target: 'email' });
+    assert.deepEqual(refuse(filled, { message: 'required', subject: 'required' }).focusOn, { target: 'subject', leavesSender: true });
+    assert.deepEqual(receiveOutcome(sending, invalid).focusOn, { target: 'email', leavesSender: true });
   });
 
   it('is the button that sends when no field is wrong', () => {
-    assert.deepEqual(receiveOutcome(sending, failed).focusOn, { target: 'send' });
-    assert.deepEqual(receiveOutcome(sending, { ...invalid, errors: {} }).focusOn, { target: 'send' });
+    assert.deepEqual(receiveOutcome(sending, failed).focusOn, { target: 'send', leavesSender: false });
+    assert.deepEqual(receiveOutcome(sending, { ...invalid, errors: {} }).focusOn, { target: 'send', leavesSender: false });
+  });
+
+  it('leaves alone who goes on typing while the message is sent, but not in the next attempt', () => {
+    const refused = receiveOutcome(changeField(sending, 'message', 'More'), invalid);
+
+    assert.deepEqual(refused.focusOn, { target: 'email', leavesSender: false });
+    assert.equal(refuse(refused, { email: 'invalidEmail' }).focusOn?.leavesSender, true);
+    assert.equal(receiveOutcome(startSending(changeField(refused, 'email', 'a')), invalid).focusOn?.leavesSender, true);
   });
 
   it('is asked for again when it fails again in the same place', () => {
@@ -66,10 +74,12 @@ describe('the contact form', () => {
   });
 
   it('is empty and ready again after a message is sent', () => {
-    const { notice, ...rest } = receiveOutcome(sending, { sent: true, message: 'success' });
-    const { notice: first, ...initial } = INITIAL_STATE;
+    const typing = changeField(sending, 'name', 'A');
+    const { notice, closesIn, ...rest } = receiveOutcome(typing, { sent: true, message: 'success' });
+    const { notice: first, closesIn: never, ...initial } = INITIAL_STATE;
 
     assert.deepEqual(rest, initial);
+    assert.deepEqual([never, closesIn], [null, 2000]);
     assert.deepEqual(notice, { id: first.id + 1, isVisible: true, message: 'success', type: 'success' });
   });
 
@@ -82,6 +92,25 @@ describe('the contact form', () => {
     const afterRefusal = receiveOutcome(sending, invalid);
     assert.deepEqual(afterRefusal.errors, { message: 'tooLong', email: 'invalidEmail' });
     assert.equal(afterRefusal.offerEmail, false);
+  });
+});
+
+describe('the window', () => {
+  const sent = receiveOutcome(sending, { sent: true, message: 'success' });
+
+  it('closes two seconds after the message is sent, and not after a failure', () => {
+    assert.equal(sent.closesIn, 2000);
+    assert.equal(hideNotice(sent).closesIn, 2000);
+    assert.equal(receiveOutcome(sending, failed).closesIn, null);
+    assert.equal(receiveOutcome(sending, invalid).closesIn, null);
+  });
+
+  it('stays open for who starts another message', () => {
+    const another = changeField(sent, 'name', 'A');
+
+    assert.equal(another.closesIn, null);
+    assert.equal(startSending(sent).closesIn, null);
+    assert.equal(receiveOutcome(startSending(another), failed).closesIn, null);
   });
 });
 

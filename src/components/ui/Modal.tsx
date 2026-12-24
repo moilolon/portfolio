@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseIcon } from '@/components/icons/navigation';
+import { closeOnPressOutside, isDrawn, returnFocus } from '@/lib/focus';
 import { useIsClient } from '@/lib/use-is-client';
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // The buttons that open it, one for each width of the page: the one on screen gets the focus back
+  openers: RefObject<HTMLElement | null>[];
   title: string;
   // Text of the close button, for screen readers
   closeLabel: string;
@@ -17,7 +20,7 @@ interface ModalProps {
 // What Tab can land on inside the dialog
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function Modal({ isOpen, onClose, title, closeLabel, children }: ModalProps) {
+export default function Modal({ isOpen, onClose, openers, title, closeLabel, children }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -38,6 +41,7 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
 
   // The latest onClose without making the effect below run again when the parent re-renders
   const close = useEffectEvent(onClose);
+  const leave = useEffectEvent(() => returnFocus(openers.map((opener) => opener.current)));
 
   useEffect(() => {
     if (!isOpen) {
@@ -45,8 +49,6 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
     }
 
     const dialog = dialogRef.current;
-    // Where the focus was, to give it back when the dialog closes
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -59,7 +61,7 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
       }
 
       // Keep Tab inside the dialog: from the last control it goes to the first, and back
-      const controls = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((control) => control.offsetParent !== null);
+      const controls = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isDrawn);
       const first = controls[0];
       const last = controls[controls.length - 1];
       const active = document.activeElement;
@@ -78,13 +80,7 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
       }
     };
 
-    const handleClickOutside = (e: MouseEvent) => {
-      if (overlayRef.current === e.target) {
-        // Or the browser would take the focus to the page after it is given back to the opener
-        e.preventDefault();
-        close();
-      }
-    };
+    const handleClickOutside = (e: MouseEvent) => closeOnPressOutside(e, overlayRef.current, close);
 
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
@@ -94,7 +90,7 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handleClickOutside);
       document.body.style.overflow = '';
-      opener?.focus();
+      leave();
     };
   }, [isOpen]);
 

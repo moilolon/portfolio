@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import ContactModal from '@/components/modals/ContactModal';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
@@ -20,6 +20,8 @@ export default function Navbar({ contactEmail }: NavbarProps) {
   const t = useTranslations('nav');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const contactRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,6 +64,7 @@ export default function Navbar({ contactEmail }: NavbarProps) {
                 </a>
               ))}
               <button
+                ref={contactRef}
                 onClick={() => setIsContactModalOpen(true)}
                 className="px-3 py-2 rounded-md text-sm font-medium hover:bg-foreground/10 transition-colors disabled:cursor-not-allowed cursor-pointer"
               >
@@ -77,7 +80,7 @@ export default function Navbar({ contactEmail }: NavbarProps) {
             <LanguageSwitcher />
             <ThemeToggle />
             <moilolon-account />
-            <MobileMenu onContact={() => setIsContactModalOpen(true)} />
+            <MobileMenu toggleRef={menuRef} onContact={() => setIsContactModalOpen(true)} />
           </div>
         </div>
       </div>
@@ -85,6 +88,7 @@ export default function Navbar({ contactEmail }: NavbarProps) {
       <ContactModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
+        openers={[contactRef, menuRef]}
         contactEmail={contactEmail}
       />
     </nav>
@@ -92,15 +96,15 @@ export default function Navbar({ contactEmail }: NavbarProps) {
 }
 
 interface MobileMenuProps {
-  // Opens the contact window, which belongs to the bar and gives the focus back, when it closes,
-  // to the element that has it now
+  // Its button, which stays when the menu closes
+  toggleRef: RefObject<HTMLButtonElement | null>;
+  // Opens the contact window, which belongs to the bar
   onContact: () => void;
 }
 
-function MobileMenu({ onContact }: MobileMenuProps) {
+function MobileMenu({ toggleRef, onContact }: MobileMenuProps) {
   const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Escape closes the menu and gives the focus back to its button
   useEffect(() => {
@@ -118,7 +122,7 @@ function MobileMenu({ onContact }: MobileMenuProps) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, toggleRef]);
 
   return (
     <div>
@@ -147,8 +151,6 @@ function MobileMenu({ onContact }: MobileMenuProps) {
             ))}
             <button
               onClick={() => {
-                // This button goes away with the menu
-                toggleRef.current?.focus();
                 setIsOpen(false);
                 onContact();
               }}

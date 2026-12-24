@@ -11,7 +11,8 @@ const captchaFailed = { sent: false, message: 'captchaFailed', errors: {}, offer
 // Each code of the API with the status it comes with. A new code does not compile without its line.
 const CODES: Record<ContactApiError, { status: number; outcome: object }> = {
   invalid_request: { status: 400, outcome: generic },
-  validation: { status: 400, outcome: { sent: false, message: 'checkFields', errors: {}, offerEmail: false } },
+  // Without fields, which the API always sends: there is nothing to point at
+  validation: { status: 400, outcome: generic },
   recaptcha_required: { status: 400, outcome: captchaFailed },
   recaptcha_failed: { status: 400, outcome: captchaFailed },
   store_failed: { status: 500, outcome: generic },
@@ -43,6 +44,10 @@ describe('readContactAnswer', () => {
       errors: { email: 'invalidEmail' },
       offerEmail: false,
     });
+  });
+
+  it('offers the email when it knows none of the fields to correct', () => {
+    assert.deepEqual(readContactAnswer(400, { error: 'validation', fields: { phone: 'required' } }), generic);
   });
 
   it('points at no field when the answer is about something else', () => {
