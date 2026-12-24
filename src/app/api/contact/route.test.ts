@@ -83,6 +83,12 @@ describe('POST /api/contact', () => {
     }
   });
 
+  it('accepts a score of exactly 0.5', async () => {
+    const { status } = await post(form, { verify: { body: { success: true, action: 'contact', score: 0.5 } } });
+
+    assert.equal(status, 200);
+  });
+
   it('stores the message as pending, sends the email and records it as sent', async () => {
     const { status, answer, requests, bodyOf } = await post(form);
 

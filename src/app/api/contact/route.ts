@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sendContactNotification } from '@/lib/resend/contact';
-import { supabase } from '@/lib/supabase/client';
+import { recordDelivery, saveContactMessage } from '@/lib/supabase/contact-messages';
+import { deliverMessage } from '@/lib/contact-delivery';
 import { CONTACT_HONEYPOT_FIELD, validateContact, type ContactApiError, type ContactErrors } from '@/lib/contact';
 import { RECAPTCHA_CONTACT_ACTION } from '@/lib/recaptcha';
 
@@ -94,30 +95,15 @@ export async function POST(request: Request) {
       return reject('recaptcha_failed', 400);
     }
 
-    // Store in Supabase with initial pending status
-    const { error: dbError, data: submission } = await supabase
-      .from('contact_messages')
-      .insert({ ...data, status: 'pending' })
-      .select('id')
-      .single();
+    const id = await saveContactMessage(data);
 
-    if (dbError) {
-      console.error('Supabase error:', dbError);
+    if (id === null) {
       return reject('store_failed', 500);
     }
 
-    // Send the notification email and record the result. A message that fails here
-    // is stored, so the visitor gets a success and the daily cron retries it.
-    const sent = await sendContactNotification(data);
-
-    const { error: statusError } = await supabase
-      .from('contact_messages')
-      .update({ status: sent ? 'sent' : 'failed' })
-      .eq('id', submission.id);
-
-    if (statusError) {
-      console.error('Supabase status update error:', statusError);
-    }
+    // A notification that fails here belongs to a stored message, so the visitor gets a
+    // success and the daily cron retries it.
+    await deliverMessage(id, data, { send: sendContactNotification, record: recordDelivery });
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
