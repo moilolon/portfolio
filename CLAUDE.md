@@ -52,7 +52,7 @@ src/
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
 │   ├── modals/ContactModal.tsx
 │   ├── forms/                # ContactForm (its markup and effects), Field (label, control and error of each field), FormFooter (failure, button, note of reCAPTCHA)
-│   ├── ui/                   # Section (the frame of a section), TechnologyChip, Modal, Toast, ThemeToggle, LanguageSwitcher
+│   ├── ui/                   # Section (the frame of a section), TechnologyChip, Modal, Toast (its timer) and ToastMessage (its look), ThemeToggle, LanguageSwitcher
 │   └── icons/<section>/      # SVG icon components, re-exported by an index.ts per folder
 ├── i18n/                     # next-intl: routing (locales), request (loads the messages), navigation (Link, router)
 ├── messages/                 # the INTERFACE texts, en.json and es.json: menu, headings, form, errors

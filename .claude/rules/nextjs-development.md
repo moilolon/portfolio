@@ -96,8 +96,9 @@ component, or it ships to the browser.
   of the projects are not chips but buttons, with a state, and `ProjectsGrid` draws them.
 - Reuse `ui/Modal` and `ui/Toast` instead of writing new overlays or notifications. `Modal` is
   a real dialog (`role="dialog"`, focus kept inside) and `Toast` announces itself (`role="status"`,
-  `alert` for errors): a hand-made overlay loses that. `Toast` is at the bottom right, and at the top
-  below `sm`, where at the bottom it covered the button of the contact form.
+  `alert` for errors): a hand-made overlay loses that. `Toast` shows no error
+  below `sm`, where it would cover the window it is about: that window also says it, with
+  `role="alert"`, next to where it failed, as `FormFooter` does.
 - `Modal` is given the buttons that open it (`openers`), one for each width of the page, and when it
   closes the focus goes to the one on screen. Not to what had the focus before: WebKit gives none to
   a button that is clicked, and the page may have changed its width. Each opening draws its children

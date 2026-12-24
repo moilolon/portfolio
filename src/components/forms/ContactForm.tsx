@@ -9,6 +9,7 @@ import { CONTACT_HONEYPOT_FIELD, validateContact } from '@/lib/contact';
 import { closeAfter } from '@/lib/contact-form-close';
 import { focusFailure } from '@/lib/contact-form-focus';
 import {
+  asksToCheckFields,
   changeField,
   hideNotice,
   INITIAL_STATE,
@@ -95,7 +96,11 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
         />
       </div>
 
-      <FormFooter isSending={isSending} offeredEmail={offerEmail ? contactEmail : undefined} />
+      <FormFooter
+        isSending={isSending}
+        offeredEmail={offerEmail ? contactEmail : undefined}
+        asksToCheckFields={asksToCheckFields(state)}
+      />
 
       {notice.isVisible && (
         <Toast

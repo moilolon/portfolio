@@ -16,6 +16,14 @@ describe('FormFooter', () => {
     assert.doesNotMatch(buttonOf(html), / disabled=/);
   });
 
+  it('asks to check the fields only where the notice that says it is not shown', () => {
+    const html = draw(FormFooter, { isSending: false, asksToCheckFields: true });
+    const [, classes, text] = html.match(/<p role="alert" class="([^"]*)">(.*?)<\/p>/) ?? [];
+
+    assert.equal(text, 'Please check the highlighted fields');
+    assert.deepEqual(classes.split(' ').filter((name) => /hidden/.test(name)), ['sm:hidden']);
+  });
+
   it('says nothing of a failure when there is none', () => {
     const html = draw(FormFooter, { isSending: false });
 

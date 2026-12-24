@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ContactOutcome } from './contact-outcome.ts';
 
-const { changeField, hideNotice, INITIAL_STATE, pressKey, receiveOutcome, refuse, startSending } = await import('./contact-form-state.ts');
+const {
+  asksToCheckFields,
+  changeField,
+  hideNotice,
+  INITIAL_STATE,
+  pressKey,
+  receiveOutcome,
+  refuse,
+  startSending,
+} = await import('./contact-form-state.ts');
 
 const values = { name: 'Ada', email: 'ada@example.com', subject: 'Hello', message: 'Hi there' };
 const filled = { ...INITIAL_STATE, values };
@@ -111,6 +120,29 @@ describe('the contact form', () => {
     const afterRefusal = receiveOutcome(sending, invalid);
     assert.deepEqual(afterRefusal.errors, { message: 'tooLong', email: 'invalidEmail' });
     assert.equal(afterRefusal.offerEmail, false);
+  });
+});
+
+describe('what the form itself says of a message that was not sent', () => {
+  it('is the email or, while one is wrong, the fields to check', () => {
+    const undelivered = receiveOutcome(sending, failed);
+    const refused = receiveOutcome(sending, invalid);
+
+    assert.deepEqual([undelivered.offerEmail, asksToCheckFields(undelivered)], [true, false]);
+    assert.deepEqual([refused.offerEmail, asksToCheckFields(refused)], [false, true]);
+  });
+
+  it('stops asking to check the fields once they are all corrected, or sent again', () => {
+    const refused = receiveOutcome(sending, invalid);
+    const halfway = changeField(refused, 'email', 'a');
+
+    assert.equal(asksToCheckFields(halfway), true);
+    assert.equal(asksToCheckFields(changeField(halfway, 'message', 'a')), false);
+    assert.equal(asksToCheckFields(startSending(refused)), false);
+  });
+
+  it('is only in its fields when it did not leave the form', () => {
+    assert.equal(asksToCheckFields(refuse(filled, { email: 'invalidEmail' })), false);
   });
 });
 

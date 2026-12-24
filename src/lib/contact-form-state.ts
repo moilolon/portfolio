@@ -96,6 +96,10 @@ export function receiveOutcome(state: ContactFormState, outcome: ContactOutcome)
     : { ...refuse(next, outcome.errors), offerEmail: outcome.offerEmail };
 }
 
+// Whether the server found something to correct in the fields, and it is still there
+export const asksToCheckFields = ({ notice, errors }: ContactFormState): boolean =>
+  notice.message === 'checkFields' && Object.values(errors).some(Boolean);
+
 export function hideNotice(state: ContactFormState): ContactFormState {
   return { ...state, notice: { ...state.notice, isVisible: false } };
 }

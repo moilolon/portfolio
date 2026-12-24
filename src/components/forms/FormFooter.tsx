@@ -7,20 +7,23 @@ interface FormFooterProps {
   isSending: boolean;
   // The address to write to, when the message could not be sent from here
   offeredEmail?: string;
+  // Whether the server found something to correct in the fields
+  asksToCheckFields?: boolean;
 }
 
 const FAILURE_ID = 'send-error';
+const failureClass = 'rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm';
 const linkClass = 'text-blue-500 hover:text-blue-600';
 
 // The end of the contact form: what to do when it cannot be sent, its button and the note of
 // reCAPTCHA. The failure describes the button, as the error of a field describes the field.
-export default function FormFooter({ isSending, offeredEmail }: FormFooterProps) {
+export default function FormFooter({ isSending, offeredEmail, asksToCheckFields }: FormFooterProps) {
   const t = useTranslations('contact');
 
   return (
     <>
       {offeredEmail && (
-        <p id={FAILURE_ID} role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm">
+        <p id={FAILURE_ID} role="alert" className={failureClass}>
           {t.rich('fallback', {
             email: () => (
               <a href={`mailto:${offeredEmail}`} className={`font-medium ${linkClass}`}>
@@ -30,6 +33,9 @@ export default function FormFooter({ isSending, offeredEmail }: FormFooterProps)
           })}
         </p>
       )}
+
+      {/* From `sm` up the notice says it */}
+      {asksToCheckFields && <p role="alert" className={`sm:hidden ${failureClass}`}>{t('checkFields')}</p>}
 
       <div>
         <button
