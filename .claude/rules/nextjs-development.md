@@ -17,7 +17,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/app/[locale]/layout.tsx` (title, description, `hreflang`, Open Graph), `page.tsx` (JSON-LD of the person), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, email in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/app/api/contact/route.ts` (server); rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -116,12 +116,12 @@ component, or it ships to the browser.
   `NextResponse.json(...)` and an explicit status.
 - Validate input before any side effect; verify reCAPTCHA server-side with
   `RECAPTCHA_SECRET_KEY`. The key is v3: check `success`, the `action`
-  (`RECAPTCHA_CONTACT_ACTION`) and the `score` (≥ 0.5).
+  (`RECAPTCHA_CONTACT_ACTION`) and the `score` (≥ 0.5), as `src/lib/recaptcha/verify.ts` does.
 - Server secrets (their names are in `file-management.md`) are read only here, never in a client
   component.
 - Log the error server-side, return a generic message to the client.
 - Contact input is validated with `validateContact()` on both sides, and every visitor value is
-  escaped before it goes into the HTML of an email (`src/lib/resend/contact.ts`).
+  escaped before it goes into the HTML of an email (`src/lib/resend/contact-email.ts`).
 - The rate limit of `/api/contact` is a Vercel Firewall rule (`Rate limit contact form`: 5 POST
   per minute per IP, 429), not code: it stops abuse before the function runs. Change it with
   `vercel firewall rules`, not in the route.

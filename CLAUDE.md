@@ -66,8 +66,9 @@ src/
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
 │   ├── supabase/             # server only: client.ts (secret key), contact-messages.ts (the only file that names the table)
-│   ├── resend/               # client.ts, contact.ts (the notification email, HTML-escaped)
-│   ├── recaptcha.ts          # reCAPTCHA v3 loader + action name shared with the API
+│   ├── resend/               # client.ts, contact.ts (sends the notification), contact-email.ts (its subject, text and HTML, escaped)
+│   ├── recaptcha.ts          # browser: reCAPTCHA v3 loader + action name shared with the API
+│   ├── recaptcha/verify.ts   # server only: asks Google about the token and decides (action and score)
 │   ├── cv/CvDocument.tsx     # the layout of the CV as a PDF (server only)
 │   ├── lang.ts               # the language cookie shared with the other moilolon.com sites
 │   ├── testing/services.ts   # tests only: loads the server modules in Node, with stand-ins of the services
