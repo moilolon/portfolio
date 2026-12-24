@@ -30,7 +30,7 @@ export const themeInitScript = `(function () {
 export function saveTheme(theme: Theme) {
   const { hostname } = window.location;
   if (isSharedHost(hostname)) {
-    document.cookie = sharedCookieText({ name: THEME_COOKIE, value: theme, hostname, secureLast: true });
+    document.cookie = sharedCookieText({ name: THEME_COOKIE, value: theme, hostname });
   }
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);

@@ -12,16 +12,12 @@ interface SharedCookie {
   value: string;
   // Where it is written: on a host that is not shared, the cookie stays on it
   hostname: string;
-  // Only where `secure` goes in the text, which means nothing to the browser: the two cookies
-  // have always been written each in its own order
-  secureLast?: boolean;
 }
 
 // The text to assign to `document.cookie`
-export function sharedCookieText({ name, value, hostname, secureLast = false }: SharedCookie): string {
+export function sharedCookieText({ name, value, hostname }: SharedCookie): string {
   const common = ['path=/', 'max-age=31536000', 'samesite=lax'];
-  const shared = secureLast ? [...common, 'secure'] : ['secure', ...common];
-  const attributes = isSharedHost(hostname) ? [`domain=.${SHARED_DOMAIN}`, ...shared] : common;
+  const attributes = isSharedHost(hostname) ? [`domain=.${SHARED_DOMAIN}`, ...common, 'secure'] : common;
 
   return [`${name}=${value}`, ...attributes].join('; ');
 }

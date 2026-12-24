@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { saveLang } from './lang.ts';
 import { isSharedHost, sharedCookieText } from './shared-cookie.ts';
-import { saveTheme } from './theme.ts';
+import { saveTheme, THEME_STORAGE_KEY } from './theme.ts';
 
 const SHARED = ['moilolon.com', 'portfolio.moilolon.com', 'www.moilolon.com', 'a.b.moilolon.com'];
 const OTHERS = [
   'notmoilolon.com',
   'moilolon.com.evil.test',
+  'www.moilolon.com.evil.test',
+  // The browser does not give a cookie of the domain to a host with a final dot
+  'moilolon.com.',
   'moilolon.community',
   'moilolon.es',
   'moilolonxcom',
@@ -63,7 +66,7 @@ describe('sharedCookieText', () => {
   });
 });
 
-// The other sites read these two, so their text is compared whole
+// Compared whole: the other sites read the names and the values, and the browser the rest
 describe('the cookies of a choice', () => {
   const globals = globalThis as Record<string, unknown>;
   let written: string[];
@@ -94,12 +97,17 @@ describe('the cookies of a choice', () => {
 
   it('are both of the whole domain on the published one', () => {
     at('portfolio.moilolon.com');
+    saveLang('en');
     saveLang('es');
+    saveTheme('light');
     saveTheme('dark');
 
+    const attributes = 'domain=.moilolon.com; path=/; max-age=31536000; samesite=lax; secure';
     assert.deepEqual(written, [
-      'moilolon-lang=es; domain=.moilolon.com; secure; path=/; max-age=31536000; samesite=lax',
-      'moilolon-theme=dark; domain=.moilolon.com; path=/; max-age=31536000; samesite=lax; secure',
+      `moilolon-lang=en; ${attributes}`,
+      `moilolon-lang=es; ${attributes}`,
+      `moilolon-theme=light; ${attributes}`,
+      `moilolon-theme=dark; ${attributes}`,
     ]);
   });
 
@@ -114,9 +122,11 @@ describe('the cookies of a choice', () => {
   it('leave the theme saved in this browser on every host', () => {
     for (const host of ['portfolio.moilolon.com', 'localhost']) {
       at(host);
+      saveTheme('light');
       saveTheme('dark');
     }
 
-    assert.deepEqual(stored, [['theme', 'dark'], ['theme', 'dark']]);
+    const both = [[THEME_STORAGE_KEY, 'light'], [THEME_STORAGE_KEY, 'dark']];
+    assert.deepEqual(stored, [...both, ...both]);
   });
 });
