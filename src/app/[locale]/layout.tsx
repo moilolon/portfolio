@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import Html from '@/components/layouts/Html';
 import { routing } from '@/i18n/routing';
 import { getPersonalInfo } from '@/lib/constants/information';
 import { pageMetadata } from '@/lib/page-metadata';
@@ -56,8 +57,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   return (
-    // suppressHydrationWarning: data-theme is set by the inline script before React hydrates
-    <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
+    <Html lang={locale}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
@@ -72,6 +72,6 @@ export default async function LocaleLayout({
         <Analytics />
         <SpeedInsights />
       </body>
-    </html>
+    </Html>
   );
 }

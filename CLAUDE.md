@@ -37,7 +37,7 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 ```text
 src/
 ├── app/
-│   ├── [locale]/layout.tsx   # <html lang>, fonts, metadata per language, theme init script, nav.js, analytics
+│   ├── [locale]/layout.tsx   # fonts, metadata per language, theme init script, nav.js, analytics
 │   ├── [locale]/page.tsx     # composes Navbar + Sections; prerendered as /en and /es
 │   ├── [locale]/not-found.tsx, [...rest]/  # the 404 page, in the language of the URL
 │   ├── [locale]/opengraph-image.tsx  # the card of a shared link, one per language, written at build time
@@ -47,6 +47,7 @@ src/
 │   ├── api/contact/route.ts  # POST: validate → reCAPTCHA → Supabase insert → Resend email
 │   └── api/cron/contact/route.ts  # GET (Vercel Cron, daily): retry unsent notifications
 ├── components/
+│   ├── layouts/Html.tsx      # <html>, with its language and the theme on screen
 │   ├── layouts/Navbar.tsx    # site switcher (<moilolon-nav>), section links, Contact button, theme toggle, account button (<moilolon-account>)
 │   ├── sections/             # one component per section, and Sections, which draws them all in the order of lib/sections.ts; Information includes QuickLinks; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)

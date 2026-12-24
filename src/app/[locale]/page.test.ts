@@ -1,7 +1,8 @@
 import { getTranslations, paramsOf, returnedBy } from '../../lib/testing/pages.ts';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import type { ReactElement } from 'react';
+import { afterEach, describe, it } from 'node:test';
+import { cloneElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { elementsOf } from '../../lib/testing/components.ts';
 import { LOCALES, type Locale } from '../../lib/i18n.ts';
 
@@ -23,12 +24,33 @@ describe('the layout of a language', () => {
     }
   });
 
-  it('says its language in <html>', async () => {
-    for (const locale of LOCALES) {
-      const html: ReactElement<{ lang?: string }> = await LocaleLayout({ children: null, params: paramsOf(locale) });
+  describe('<html>', () => {
+    const globals = globalThis as Record<string, unknown>;
 
-      assert.deepEqual([html.type, html.props.lang], ['html', locale]);
-    }
+    afterEach(() => {
+      delete globals.document;
+    });
+
+    // The <html ...> React writes when it draws the layout
+    const tagOf = async (locale: Locale) =>
+      renderToStaticMarkup(cloneElement(await LocaleLayout({ children: null, params: paramsOf(locale) }), {}, null)).match(/^<html[^>]*>/)?.[0];
+
+    it('has its language and no theme in what the server sends, which cannot know it', async () => {
+      for (const locale of LOCALES) {
+        assert.equal(await tagOf(locale), `<html lang="${locale}" class="scroll-smooth">`);
+      }
+    });
+
+    // React removes what it does not write itself when another language mounts <html> again
+    it('keeps the theme on screen when it is drawn in the browser', async () => {
+      for (const locale of LOCALES) {
+        for (const theme of ['light', 'dark']) {
+          globals.document = { documentElement: { dataset: { theme } } };
+
+          assert.equal(await tagOf(locale), `<html lang="${locale}" data-theme="${theme}" class="scroll-smooth">`);
+        }
+      }
+    });
   });
 });
 
