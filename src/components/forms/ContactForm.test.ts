@@ -2,7 +2,7 @@ import '../../lib/testing/recaptcha.ts';
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { call, draw, elementsOf } from '../../lib/testing/components.ts';
+import { call, classesOf, draw, elementsOf } from '../../lib/testing/components.ts';
 import { CONTACT_LIMITS, type ContactField } from '../../lib/contact.ts';
 
 const { default: ContactForm } = await import('./ContactForm.tsx');
@@ -60,6 +60,13 @@ describe('ContactForm', () => {
     const fields = [...draw(ContactForm, props).matchAll(/<label for="(\w+)"/g)].map(([, field]) => field);
 
     assert.deepEqual(fields.slice(0, 4), Object.keys(CONTACT_LIMITS));
+  });
+
+  it('lets its parts touch the edge of what scrolls below `sm`, and only there', () => {
+    const { always, small } = classesOf(draw(ContactForm, props).match(/^<form [^>]*class="([^"]*)"/)?.[1]);
+
+    assert.deepEqual(small, ['*:-scroll-my-2']);
+    assert.deepEqual(always, ['space-y-6', 'max-w-md', 'mx-auto']);
   });
 
   it('points at what is wrong and sends nothing', async () => {

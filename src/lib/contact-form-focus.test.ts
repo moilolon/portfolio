@@ -2,7 +2,7 @@ import './testing/modules.ts';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ContactOutcome } from './contact-outcome.ts';
-import { element, focusOn } from './testing/focus.ts';
+import { element, focusOn, setSmallScreen } from './testing/focus.ts';
 
 const { focusFailure, SMALL_SCREEN_ID } = await import('./contact-form-focus.ts');
 const { changeField, INITIAL_STATE, pressKey, receiveOutcome, refuse, startSending } = await import('./contact-form-state.ts');
@@ -10,20 +10,20 @@ const { changeField, INITIAL_STATE, pressKey, receiveOutcome, refuse, startSendi
 const wrongEmail: ContactOutcome = { sent: false, message: 'checkFields', errors: { email: 'invalidEmail' }, offerEmail: false };
 const failed: ContactOutcome = { sent: false, message: 'genericError', errors: {}, offerEmail: true };
 
-// A form, and where its focus ends after a failure. What its box says on small
-// screens is drawn there only.
+// A form, and where its focus ends after a failure
 function drawForm({ hasBox = false, isSmall = false } = {}) {
-  const [email, message, send, close] = [element(), element(), element(), element()];
+  setSmallScreen(isSmall);
+  const [email, message, send, note, close] = [element(), element(), element(), element(), element()];
   const controls: Record<string, HTMLElement> = { '[name="email"]': email, '[name="message"]': message, '[type="submit"]': send };
   const box = element();
-  const said = Object.assign(element({ isDrawn: isSmall }), { closest: () => box });
+  const said = Object.assign(element(), { closest: () => box });
   if (hasBox) {
     controls[`#${SMALL_SCREEN_ID}`] = said;
   }
-  const partOf = (control: HTMLElement) => Object.assign(element(), { contains: (other: unknown) => other === control });
-  const parts = { email: partOf(email), message: partOf(message), end: partOf(send) };
+  const partOf = (...controls: unknown[]) => Object.assign(element(), { contains: (other: unknown) => controls.includes(other) });
+  const parts = { email: partOf(email), message: partOf(message), end: partOf(send, note) };
   const form = { querySelector: (selector: string) => controls[selector] ?? null, children: Object.values(parts) } as unknown as HTMLElement;
-  return { form, email, message, send, close, box, parts };
+  return { form, email, message, send, note, close, box, parts };
 }
 
 describe('focusFailure', () => {
@@ -97,9 +97,9 @@ describe('focusFailure', () => {
 describe('what a small window shows after a failure', () => {
   // What is scrolled into view, in order
   function scrolled(drawn: ReturnType<typeof drawForm>, focused: Element | null, outcome = wrongEmail) {
-    const { form, send, box, parts } = drawn;
+    const { form, send, note, box, parts } = drawn;
     const order: string[] = [];
-    for (const [name, part] of Object.entries({ send, box, ...parts })) {
+    for (const [name, part] of Object.entries({ send, note, box, ...parts })) {
       (part as ReturnType<typeof element>).scrollIntoView.mock.mockImplementation((how: unknown) => {
         assert.deepEqual(how, { block: 'nearest' });
         order.push(name);
@@ -127,12 +127,27 @@ describe('what a small window shows after a failure', () => {
   it('is the box and the button when no field is wrong, though the button never lost the focus', () => {
     const drawn = drawForm({ hasBox: true, isSmall: true });
 
-    assert.deepEqual(scrolled(drawn, drawn.send, failed), ['send', 'box', 'end']);
     assert.deepEqual(scrolled(drawn, drawn.message, failed), ['send', 'box', 'message']);
+    assert.deepEqual(scrolled(drawn, drawn.send, failed), ['send', 'box']);
+    assert.deepEqual(scrolled(drawn, null, failed), ['send', 'box']);
   });
 
-  it('stays as the browser leaves it when the box is not drawn, or there is none', () => {
-    assert.deepEqual(scrolled(drawForm({ hasBox: true }), null), []);
-    assert.deepEqual(scrolled(drawForm({ isSmall: true }), null, failed), []);
+  it('is the link that a visitor has gone on to, not all of the note that it is in', () => {
+    const drawn = drawForm({ hasBox: true, isSmall: true });
+
+    assert.deepEqual(scrolled(drawn, drawn.note, failed), ['send', 'box', 'note']);
+  });
+
+  it('is the whole field, with its error, when the form itself refuses the message', () => {
+    const drawn = drawForm({ isSmall: true });
+
+    assert.deepEqual(scrolled(drawn, drawn.email), ['email']);
+  });
+
+  it('stays as the browser leaves it from `sm` up', () => {
+    const drawn = drawForm({ hasBox: true });
+
+    assert.deepEqual(scrolled(drawn, null), []);
+    assert.deepEqual(scrolled(drawn, drawn.send, failed), []);
   });
 });

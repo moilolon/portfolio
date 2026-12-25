@@ -62,7 +62,8 @@ export default function ContactForm({ contactEmail, onSuccess }: ContactFormProp
   };
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6 max-w-md mx-auto">
+    // On small screens its parts may touch the edge of what scrolls, so that more of them fit in view
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6 max-w-md mx-auto max-sm:*:-scroll-my-2">
       {FIELDS.map(({ field, control }) => (
         <Field key={field} field={field} control={control} {...viewField(state, field, setState)} />
       ))}

@@ -47,7 +47,7 @@ export function viewFooter(state: ContactFormState, contactEmail: string): Foote
   return {
     isSending,
     undelivered: offerEmail ? { reason: isRefusedByForm ? undefined : notice.message, email: contactEmail } : undefined,
-    asksToCheckFields: !isRefusedByForm && notice.message === 'checkFields' && Object.values(errors).some(Boolean),
+    asksToCheckFields: !isRefusedByForm && Object.values(errors).some(Boolean),
   };
 }
 
