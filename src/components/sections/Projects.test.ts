@@ -26,6 +26,19 @@ const highlights = (html: string) => texts(html, /<li>(.*?)<\/li>/g);
 const chips = (html: string) => texts(html, /<span[^>]*rounded-full[^>]*>(.*?)<\/span>/g);
 const filters = (html: string) => texts(html, /<button[^>]* aria-pressed[^>]*>(.*?)<\/button>/g);
 
+// The value of an attribute in an opening tag, or null when the tag does not have it
+const attribute = (tag: string, name: string) => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? null;
+// What each button with that text tells a screen reader of what it opens
+const disclosures = (html: string, text: string) =>
+  [...html.matchAll(/(<button[^>]*>)([^<]*)<\/button>/g)]
+    .filter(([, , label]) => label === text)
+    .map(([, tag]) => ({ expanded: attribute(tag, 'aria-expanded'), controls: attribute(tag, 'aria-controls') }));
+// The HTML from the opening tag of each element with that id
+const withId = (html: string, id: string | null) =>
+  [...html.matchAll(/<[a-z]+[^>]* id="([^"]*)"[^>]*>/g)]
+    .filter(([, found]) => found === id)
+    .map(({ index }) => html.slice(index));
+
 describe('ProjectCard', () => {
   const card = (technologies: string[], isExpanded = false, onToggle = () => {}) =>
     ({ project: project('Shop', technologies), isExpanded, onToggle });
@@ -40,6 +53,19 @@ describe('ProjectCard', () => {
     assert.deepEqual(highlights(open), ['Highlight of Shop']);
     assert.match(open, />View Less</);
     assert.doesNotMatch(open, />View Details</);
+  });
+
+  it('tells a screen reader whether the details are open, and where they are only while they are in the page', () => {
+    const closed = draw(ProjectCard, card(['Java']));
+    assert.deepEqual(disclosures(closed, 'View Details'), [{ expanded: 'false', controls: null }]);
+
+    const open = draw(ProjectCard, card(['Java'], true));
+    const [{ expanded, controls }] = disclosures(open, 'View Less');
+    assert.equal(expanded, 'true');
+    const details = withId(open, controls);
+    assert.equal(details.length, 1);
+    assert.deepEqual(highlights(details[0]), ['Highlight of Shop']);
+    assert.deepEqual(titles(details[0]), []);
   });
 
   it('asks to be opened or closed when its button is pressed', () => {
@@ -85,6 +111,15 @@ describe('ProjectsGrid', () => {
     assert.deepEqual(highlights(draw(ProjectsGrid, props, steps)), ['Highlight of Shop']);
   });
 
+  it('points the button of each open card at its own details', () => {
+    const html = draw(ProjectsGrid, props, [toggle('Shop'), toggle('Game')]);
+    const details = disclosures(html, 'View Less').map(({ controls }) => withId(html, controls));
+
+    assert.deepEqual(details.map((found) => found.length), [1, 1]);
+    assert.deepEqual(details.map(([found]) => highlights(found)[0]), ['Highlight of Shop', 'Highlight of Game']);
+    assert.deepEqual(disclosures(html, 'View Details'), [{ expanded: 'false', controls: null }]);
+  });
+
   it('leaves the projects of the pressed filter, and all of them when it is let go', () => {
     const java = press('Java (2)');
 
@@ -110,6 +145,24 @@ describe('ProjectsGrid', () => {
       filters(draw(ProjectsGrid, props, [all, press('Rust (1)'), less])),
       ['All (3)', 'Java (2)', 'Rust (1)'],
     );
+  });
+
+  it('tells a screen reader whether every filter is shown, and which group they are in', () => {
+    const all = press('Show all (+2)');
+    const drawn: [string, string, string][] = [
+      [draw(ProjectsGrid, props), 'Show all (+2)', 'false'],
+      [draw(ProjectsGrid, props, [all]), 'Show less', 'true'],
+      [draw(ProjectsGrid, props, [all, press('Show less')]), 'Show all (+2)', 'false'],
+    ];
+
+    for (const [html, text, state] of drawn) {
+      const [{ expanded, controls }, ...others] = disclosures(html, text);
+      assert.deepEqual(others, []);
+      assert.equal(expanded, state);
+      const groups = withId(html, controls);
+      assert.equal(groups.length, 1);
+      assert.match(groups[0], /^<div[^>]* role="group"/);
+    }
   });
 });
 

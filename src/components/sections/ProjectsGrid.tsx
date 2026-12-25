@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import ProjectCard from './ProjectCard';
 import Section from '@/components/ui/Section';
@@ -18,6 +18,7 @@ interface ProjectsGridProps {
 
 export default function ProjectsGrid({ projects, technologyFilters }: ProjectsGridProps) {
   const t = useTranslations('projects');
+  const filtersId = useId();
   // Kept here and not in each card: a card that a filter hides comes back as it was left
   const [expandedProjects, setExpandedProjects] = useState<string[]>([]);
   const [selectedTechnology, setSelectedTechnology] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export default function ProjectsGrid({ projects, technologyFilters }: ProjectsGr
   return (
     <Section id="projects" title={t('title')}>
       {/* Technology filter */}
-      <div className="flex flex-wrap justify-center gap-2 mb-10" role="group" aria-label={t('filterLabel')}>
+      <div id={filtersId} className="flex flex-wrap justify-center gap-2 mb-10" role="group" aria-label={t('filterLabel')}>
         <button
           type="button"
           onClick={() => setSelectedTechnology(null)}
@@ -77,6 +78,8 @@ export default function ProjectsGrid({ projects, technologyFilters }: ProjectsGr
           <button
             type="button"
             onClick={() => setShowAllFilters((current) => !current)}
+            aria-expanded={showAllFilters}
+            aria-controls={filtersId}
             className={`${filterChipClass} bg-background border-dashed border-foreground/30 hover:bg-foreground/10`}
           >
             {showAllFilters ? t('showLess') : t('showAll', { count: hiddenFiltersCount })}

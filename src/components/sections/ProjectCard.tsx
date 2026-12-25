@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -19,6 +20,7 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCardProps) {
   const t = useTranslations('projects');
+  const detailsId = useId();
 
   return (
     <div className="bg-card dark:border dark:border-border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
@@ -53,6 +55,9 @@ export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCa
         <div className="flex justify-between items-center">
           <button
             onClick={onToggle}
+            aria-expanded={isExpanded}
+            // Closed, the details are not in the page: there is nothing to point at
+            aria-controls={isExpanded ? detailsId : undefined}
             className="text-sm font-medium hover:underline disabled:cursor-not-allowed cursor-pointer"
           >
             {isExpanded ? t('viewLess') : t('viewDetails')}
@@ -83,7 +88,7 @@ export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCa
         </div>
 
         {isExpanded && (
-          <div className="mt-4 pt-4 border-t border-foreground/10 animate-fadeIn">
+          <div id={detailsId} className="mt-4 pt-4 border-t border-foreground/10 animate-fadeIn">
             <ul className="mb-4 pl-5 list-disc space-y-1 text-foreground/80 marker:text-foreground/40">
               {project.highlights.map((highlight) => (
                 <li key={highlight}>{highlight}</li>
