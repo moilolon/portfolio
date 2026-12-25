@@ -6,6 +6,7 @@ import { SECTIONS } from '../../lib/sections.ts';
 import { attribute, buttonsOf, disclosures, draw, elementsOf, press, textIn, withId } from '../../lib/testing/components.ts';
 
 const { default: Navbar } = await import('./Navbar.tsx');
+const { default: { nav } } = await import('../../messages/en.json');
 
 // The mobile menu, taken from the bar: it is not exported, and the rest of the bar needs a router
 const bar = elementsOf(returnedBy(Navbar, { contactEmail: 'me@example.com' }, 'en'));
@@ -13,7 +14,8 @@ const { type } = bar.find((element) => typeof element.type === 'function' && ele
 const MobileMenu = type as (props: object) => ReactNode;
 
 // Every section but the first, where the page starts
-const anchors = SECTIONS.slice(1).map((id) => `#${id}`);
+const linked = SECTIONS.filter((id) => id !== SECTIONS[0]);
+const anchors = linked.map((id) => `#${id}`);
 
 describe('the links of the bar', () => {
   it('are the sections of the page, in their order', () => {
@@ -38,7 +40,7 @@ describe('the mobile menu', () => {
     const [{ expanded, controls }] = disclosures(open, button);
     assert.equal(expanded, 'true');
     // The whole menu, and not the button that opens it
-    assert.deepEqual(withId(open, controls).map(textIn), ['TechnologiesExperienceProjectsTrainingAbout MeContact']);
+    assert.deepEqual(withId(open, controls).map(textIn), [[...linked, 'contact' as const].map((id) => nav[id]).join('')]);
     assert.deepEqual(buttonsOf(withId(open, controls)[0]).map(({ text }) => text), ['Contact']);
 
     assert.deepEqual(disclosures(menu(2), button), closed);
