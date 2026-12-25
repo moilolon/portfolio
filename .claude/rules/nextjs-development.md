@@ -19,7 +19,7 @@
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts`; one that another section already draws is imported from there |
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
-| Metadata / SEO, fonts, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (fonts, analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
+| Metadata / SEO, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
 | Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, what each of its parts receives in `src/lib/contact-form-view.ts`, where a failure takes the focus in `src/lib/contact-form-focus.ts`, when its window closes in `src/lib/contact-form-close.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
@@ -127,6 +127,7 @@ component, or it ships to the browser.
 
 - Tailwind utility classes in the JSX. Tailwind 4 has no config file: tokens and
   `@keyframes` are declared in `globals.css` (`@theme`, CSS variables).
+- The site is drawn with the font of the system, the default font of Tailwind: it loads no font.
 - The theme is `<html data-theme="light|dark">`: the inline script in `src/lib/theme.ts` sets it
   before paint from the cookie shared with the other moilolon.com sites (`moilolon-theme`),
   the saved choice (`localStorage.theme`) or `prefers-color-scheme`, and `ThemeToggle` switches
@@ -189,7 +190,7 @@ component, or it ships to the browser.
       own, as in `Projects.test.ts`. It also reads that HTML: the buttons (`buttonsOf()`), what they
       say of what they open (`disclosures()`) and the whole element with an id (`withId()`).
     - `pages.ts`, for the layout and the page of a language: it stands for what only a build gives
-      (fonts, styles, the server functions of next-intl) and gives what the page returns, without
+      (styles, the server functions of next-intl) and gives what the page returns, without
       drawing its components.
 - `recaptcha.ts`, next to them, stands for the script of reCAPTCHA in the browser: import it first
   too when what is tested sends the contact form. `focus.ts` stands for what the page has

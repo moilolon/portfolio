@@ -16,7 +16,6 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-border: var(--border);
-  --font-sans: var(--font-geist-sans);
 }
 
 /* The site switcher (<moilolon-nav>, loaded from moilolon.com) wears the colors of the page */
@@ -61,7 +60,6 @@ moilolon-account {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
 }
 
 /* Custom animations */

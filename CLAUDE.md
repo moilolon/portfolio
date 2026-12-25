@@ -30,14 +30,13 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 - **Google reCAPTCHA v3** (script loaded by `src/lib/recaptcha.ts`, no library) — the token
   (action `contact`) is verified server-side in the API route, checking action and score.
 - **Vercel** hosting, **Vercel Analytics** and **Speed Insights** (mounted in `layout.tsx`).
-- **Geist** Sans through `next/font`.
 
 ## Architecture (quick reference)
 
 ```text
 src/
 ├── app/
-│   ├── [locale]/layout.tsx   # fonts, metadata per language, theme init script, nav.js, analytics
+│   ├── [locale]/layout.tsx   # metadata per language, theme init script, nav.js, analytics
 │   ├── [locale]/page.tsx     # composes Navbar + Sections; prerendered as /en and /es
 │   ├── [locale]/not-found.tsx, [...rest]/  # the 404 page, in the language of the URL and with the theme
 │   ├── [locale]/opengraph-image.tsx  # the card of a shared link, one per language, written at build time

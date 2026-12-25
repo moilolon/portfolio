@@ -15,7 +15,6 @@ const texts = {
 
 // What only a build can give, for the files of the site and nothing else
 const STAND_INS: Record<string, string> = {
-  'next/font/google': 'const font = () => ({ variable: "" }); export { font as Geist };',
   'next/script': 'export default () => null;',
   '@vercel/analytics/next': 'export const Analytics = () => null;',
   '@vercel/speed-insights/next': 'export const SpeedInsights = () => null;',
