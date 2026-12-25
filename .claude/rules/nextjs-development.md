@@ -70,9 +70,9 @@ component, or it ships to the browser.
 
 ## Hooks
 
-- The lint rejects `setState` called straight from the body of an effect. For "am I in the
-  browser?" (a portal into `document.body`) use `useIsClient()` from `src/lib/use-is-client.ts`;
-  for state that follows a prop, set it while rendering behind a condition, as `ui/Modal` does.
+- The lint rejects `setState` called straight from the body of an effect. What is drawn over the page
+  goes in `ui/Portal`, which already asks whether there is a browser; for state that follows a prop,
+  set it while rendering behind a condition, as `ui/Modal` does.
 
 ## Components
 
@@ -81,7 +81,8 @@ component, or it ships to the browser.
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
   browser APIs — today: Html, Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
-  ContactForm, Field, FormFooter, ContactModal, Modal, Portal, Toast, ThemeToggle, LanguageSwitcher.
+  ContactForm, Field, FormFooter, ContactModal, Modal, ModalContent, Portal, Toast, ThemeToggle,
+  LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
@@ -100,8 +101,10 @@ component, or it ships to the browser.
   `alert` for errors): a hand-made overlay loses that. `Toast` shows no error
   below `sm`, where it would cover the window it is about: that window also says it, with
   `role="alert"`, next to where it failed, as `FormFooter` does. Below `sm` the top of `Modal`, with
-  its close button, stays in view: only what is under it scrolls. It is not `sticky`, because WebKit
-  leaves what takes the focus with Tab under a sticky element.
+  its close button, stays in view: only what is under it (`ui/ModalContent`) scrolls. It is not
+  `sticky`, because WebKit leaves what takes the focus with Tab under a sticky element. The browser
+  does not scroll that part with the keys while the focus is on the window or on the close button:
+  `src/lib/modal-scroll.ts` does it, and the part is a named region only while it has to scroll.
 - `Modal` is given the buttons that open it (`openers`), one for each width of the page, and when it
   closes the focus goes to the one on screen. Not to what had the focus before: WebKit gives none to
   a button that is clicked, and the page may have changed its width. Each opening draws its children

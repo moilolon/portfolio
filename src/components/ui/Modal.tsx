@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useId, useRef, useState, type RefObject } from 'react';
 import { CloseIcon } from '@/components/icons/navigation';
+import ModalContent from '@/components/ui/ModalContent';
 import Portal from '@/components/ui/Portal';
 import { closeOnPressOutside, isDrawn, returnFocus } from '@/lib/focus';
 
@@ -121,7 +122,6 @@ export default function Modal({ isOpen, onClose, openers, title, closeLabel, chi
             isOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
           }`}
         >
-          {/* Below `sm` only what is under it scrolls, so that the window can always be closed */}
           <div className="flex items-center justify-between px-6 pt-6 max-sm:pb-3">
             <h2 id={titleId} className="text-2xl font-bold">{title}</h2>
             <button
@@ -133,9 +133,7 @@ export default function Modal({ isOpen, onClose, openers, title, closeLabel, chi
               <span className="sr-only">{closeLabel}</span>
             </button>
           </div>
-          <div key={opening} className="p-6 max-sm:pt-3 max-sm:overflow-y-auto max-sm:scroll-py-2">
-            {children}
-          </div>
+          <ModalContent key={opening} titleId={titleId}>{children}</ModalContent>
         </div>
       </div>
     </Portal>

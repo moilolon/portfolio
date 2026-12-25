@@ -37,6 +37,15 @@ const isElement = (node: ReactNode): node is Element => isValidElement(node);
 export const elementsOf = (node: ReactNode): Element[] => Children.toArray(node).filter(isElement)
   .flatMap((element) => [element, ...elementsOf(element.props.children)]);
 
+// The classes that an element has at every width, and those that it has below `sm` only
+export function classesOf(className: unknown) {
+  const [prefix, all] = ['max-sm:', String(className).split(' ')];
+  return {
+    always: all.filter((name) => !name.startsWith(prefix)),
+    small: all.filter((name) => name.startsWith(prefix)).map((name) => name.slice(prefix.length)),
+  };
+}
+
 const textOf = (node: ReactNode): string => Children.toArray(node)
   .map((child) => (isElement(child) ? textOf(child.props.children) : String(child)))
   .join('');
