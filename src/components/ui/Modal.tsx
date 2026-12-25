@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useEffectEvent, useId, useRef, useState, type RefObject } from 'react';
 import { CloseIcon } from '@/components/icons/navigation';
-import { useIsClient } from '@/lib/use-is-client';
+import ModalContent from '@/components/ui/ModalContent';
+import Portal from '@/components/ui/Portal';
+import { closeOnPressOutside, isDrawn, returnFocus } from '@/lib/focus';
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // The buttons that open it, one for each width of the page: the one on screen gets the focus back
+  openers: RefObject<HTMLElement | null>[];
   title: string;
   // Text of the close button, for screen readers
   closeLabel: string;
@@ -17,20 +20,27 @@ interface ModalProps {
 // What Tab can land on inside the dialog
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function Modal({ isOpen, onClose, title, closeLabel, children }: ModalProps) {
+export default function Modal({ isOpen, onClose, openers, title, closeLabel, children }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const isClient = useIsClient();
   // Stays true after closing until the exit transition ends, so the modal can fade out
   const [isAnimating, setIsAnimating] = useState(false);
+  const [wasOpen, setWasOpen] = useState(false);
+  // Counts the times it has opened. Each one draws new children, even while the last one fades out.
+  const [opening, setOpening] = useState(0);
 
-  if (isOpen && !isAnimating) {
-    setIsAnimating(true);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setIsAnimating(true);
+      setOpening(opening + 1);
+    }
   }
 
   // The latest onClose without making the effect below run again when the parent re-renders
   const close = useEffectEvent(onClose);
+  const leave = useEffectEvent(() => returnFocus(openers.map((opener) => opener.current)));
 
   useEffect(() => {
     if (!isOpen) {
@@ -38,8 +48,6 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
     }
 
     const dialog = dialogRef.current;
-    // Where the focus was, to give it back when the dialog closes
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -52,7 +60,7 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
       }
 
       // Keep Tab inside the dialog: from the last control it goes to the first, and back
-      const controls = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((control) => control.offsetParent !== null);
+      const controls = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isDrawn);
       const first = controls[0];
       const last = controls[controls.length - 1];
       const active = document.activeElement;
@@ -71,9 +79,7 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
       }
     };
 
-    const handleClickOutside = (e: MouseEvent) => {
-      if (overlayRef.current === e.target) close();
-    };
+    const handleClickOutside = (e: MouseEvent) => closeOnPressOutside(e, overlayRef.current, close);
 
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
@@ -83,11 +89,10 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handleClickOutside);
       document.body.style.overflow = '';
-      opener?.focus();
+      leave();
     };
   }, [isOpen]);
 
-  if (!isClient) return null;
   if (!isOpen && !isAnimating) return null;
 
   const handleAnimationEnd = () => {
@@ -96,40 +101,41 @@ export default function Modal({ isOpen, onClose, title, closeLabel, children }: 
     }
   };
 
-  return createPortal(
-    <div
-      ref={overlayRef}
-      className={`fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-opacity duration-300 ${
-        isOpen ? 'opacity-100' : 'opacity-0'
-      }`}
-      onTransitionEnd={handleAnimationEnd}
-    >
+  return (
+    <Portal>
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className={`bg-card dark:border dark:border-border rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto transition-all duration-300 focus:outline-none ${
-          isOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+        ref={overlayRef}
+        className={`fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-opacity duration-300 ${
+          isOpen ? 'opacity-100' : 'opacity-0'
         }`}
+        onTransitionEnd={handleAnimationEnd}
       >
-        <div className="flex items-center justify-between px-6 pt-6">
-          <h2 id={titleId} className="text-2xl font-bold">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-md text-foreground/60 hover:text-foreground hover:bg-foreground/10 transition-colors disabled:cursor-not-allowed cursor-pointer"
-          >
-            <CloseIcon />
-            <span className="sr-only">{closeLabel}</span>
-          </button>
-        </div>
-        <div className="p-6">
-          {children}
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
+          // While it fades out, nothing in it can take the focus
+          inert={!isOpen}
+          className={`bg-card dark:border dark:border-border rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto max-sm:flex max-sm:flex-col max-sm:overflow-hidden transition-all duration-300 focus:outline-none ${
+            isOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+          }`}
+        >
+          <div className="flex items-center justify-between px-6 pt-6 max-sm:pb-3">
+            <h2 id={titleId} className="text-2xl font-bold">{title}</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1 rounded-md text-foreground/60 hover:text-foreground hover:bg-foreground/10 transition-colors disabled:cursor-not-allowed cursor-pointer"
+            >
+              <CloseIcon />
+              <span className="sr-only">{closeLabel}</span>
+            </button>
+          </div>
+          <ModalContent key={opening} titleId={titleId}>{children}</ModalContent>
         </div>
       </div>
-    </div>,
-    document.body,
+    </Portal>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import type { RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import Modal from '@/components/ui/Modal';
 import ContactForm from '@/components/forms/ContactForm';
@@ -8,16 +9,18 @@ import { EmailIcon } from '@/components/icons/forms';
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
+  openers: RefObject<HTMLElement | null>[];
   contactEmail: string;
 }
 
-export default function ContactModal({ isOpen, onClose, contactEmail }: ContactModalProps) {
+export default function ContactModal({ isOpen, onClose, openers, contactEmail }: ContactModalProps) {
   const t = useTranslations('contact');
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      openers={openers}
       title={t('title')}
       closeLabel={t('close')}
     >

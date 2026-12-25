@@ -20,7 +20,7 @@
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
 | Metadata / SEO, fonts, analytics | `src/lib/page-metadata.ts` (title, description, `hreflang`, Open Graph, JSON-LD of the person; the name, job title and city come from the profile), `src/app/[locale]/layout.tsx` (fonts, analytics), `opengraph-image.tsx`, `src/app/sitemap.ts`, `robots.ts` |
-| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
+| Contact flow | `ContactForm.tsx` (client) → `src/lib/contact-request.ts` → `src/app/api/contact/route.ts` (server); what each answer means for the visitor in `src/lib/contact-outcome.ts`, what the form shows after each step in `src/lib/contact-form-state.ts`, what each of its parts receives in `src/lib/contact-form-view.ts`, where a failure takes the focus in `src/lib/contact-form-focus.ts`, when its window closes in `src/lib/contact-form-close.ts`, rules shared in `src/lib/contact.ts`, sending and retrying in `src/lib/contact-delivery.ts`, table in `src/lib/supabase/contact-messages.ts`, reCAPTCHA check in `src/lib/recaptcha/verify.ts`, what the email says in `src/lib/resend/contact-email.ts`, its sending (sender, recipient, reply address) in `src/lib/resend/contact.ts` |
 
 Content is JSON without presentation: keep Tailwind classes, colors and icons out of
 `src/content/` and join them by name in `src/lib/constants/`. The build fails when a job or
@@ -70,9 +70,9 @@ component, or it ships to the browser.
 
 ## Hooks
 
-- The lint rejects `setState` called straight from the body of an effect. For "am I in the
-  browser?" (a portal into `document.body`) use `useIsClient()` from `src/lib/use-is-client.ts`;
-  for state that follows a prop, set it while rendering behind a condition, as `ui/Modal` does.
+- The lint rejects `setState` called straight from the body of an effect. What is drawn over the page
+  goes in `ui/Portal`, which already asks whether there is a browser; for state that follows a prop,
+  set it while rendering behind a condition, as `ui/Modal` does.
 
 ## Components
 
@@ -81,7 +81,8 @@ component, or it ships to the browser.
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
   browser APIs — today: Html, Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
-  ContactForm, Field, ContactModal, Modal, Toast, ThemeToggle, LanguageSwitcher.
+  ContactForm, Field, FormFooter, ContactModal, Modal, ModalContent, Portal, Toast, ThemeToggle,
+  LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
   component) reads the content of the language and hands it to its client part
   (`ExperienceCards.tsx`) as props. A client component never imports from `src/content/` or
@@ -96,8 +97,25 @@ component, or it ships to the browser.
   `ui/TechnologyChip`: a new size of the chip is a variant there, not another `<span>`. The filters
   of the projects are not chips but buttons, with a state, and `ProjectsGrid` draws them.
 - Reuse `ui/Modal` and `ui/Toast` instead of writing new overlays or notifications. `Modal` is
-  a real dialog (`role="dialog"`, focus kept inside, given back to the opener on close) and
-  `Toast` announces itself (`role="status"`, `alert` for errors): a hand-made overlay loses that.
+  a real dialog (`role="dialog"`, focus kept inside) and `Toast` announces itself (`role="status"`,
+  `alert` for errors): a hand-made overlay loses that. `Toast` shows no error
+  below `sm`, where it would cover the window it is about: that window also says it, with
+  `role="alert"`, next to where it failed, as `FormFooter` does. Below `sm` the top of `Modal`, with
+  its close button, stays in view: only what is under it (`ui/ModalContent`) scrolls. It is not
+  `sticky`, because WebKit leaves what takes the focus with Tab under a sticky element. The browser
+  does not scroll that part with the keys while the focus is on the window or on the close button:
+  `src/lib/modal-scroll.ts` does it, and the part is a named region only while it has to scroll.
+- `Modal` is given the buttons that open it (`openers`), one for each width of the page, and when it
+  closes the focus goes to the one on screen. Not to what had the focus before: WebKit gives none to
+  a button that is clicked, and the page may have changed its width. Each opening draws its children
+  anew, so what they leave pending is cleared when they unmount, or it acts on the next window.
+- A move of the focus that is not the direct answer to a key or a press (a failure that arrives, a
+  window that closes) goes through `moveFocus()` in `src/lib/focus.ts`, which never takes it from a
+  visitor who has gone on to another control or is typing.
+- A form that fails puts the focus where a screen reader reads what went wrong, once it is drawn:
+  on the first field with an error, which describes that field, or on the button when no field is
+  wrong, since a disabled button loses the focus. Nothing of an earlier answer of the server is said
+  again when the form itself refuses the next message.
 - A callback prop used inside an effect goes through `useEffectEvent`, as in `Modal` and `Toast`.
   As a dependency it would run the effect again on every render of the parent, since parents
   pass a new function each time: that is what restarted the countdown of the toast.
@@ -169,7 +187,8 @@ component, or it ships to the browser.
       (fonts, styles, the server functions of next-intl) and gives what the page returns, without
       drawing its components.
 - `recaptcha.ts`, next to them, stands for the script of reCAPTCHA in the browser: import it first
-  too when what is tested sends the contact form.
+  too when what is tested sends the contact form. `focus.ts` stands for what the page has
+  of the elements, the focus, the scroll, the keys, the sizes and the width of the screen.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
 - Logic that lives in a file Node cannot load (the proxy) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.

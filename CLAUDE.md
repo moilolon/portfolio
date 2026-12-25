@@ -52,8 +52,8 @@ src/
 │   ├── sections/             # one component per section, and Sections, which draws them all in the order of lib/sections.ts; Information includes QuickLinks; the three
 │   │                         #   with state hand their content to a client part (TechnologiesTabs, ExperienceCards, ProjectsGrid with a ProjectCard per project)
 │   ├── modals/ContactModal.tsx
-│   ├── forms/                # ContactForm (its state and markup), Field (label, control and error of each field)
-│   ├── ui/                   # Section (the frame of a section), TechnologyChip, Modal, Toast, ThemeToggle, LanguageSwitcher
+│   ├── forms/                # ContactForm (its markup and effects), Field (label, control and error of each field), FormFooter (failure, button, note of reCAPTCHA)
+│   ├── ui/                   # Section (the frame of a section), TechnologyChip, Modal and ModalContent (the part that scrolls on a phone), Portal (draws over the page), Toast (its timer) and ToastMessage (its look), ThemeToggle, LanguageSwitcher
 │   └── icons/<section>/      # SVG icon components, re-exported by an index.ts per folder
 ├── i18n/                     # next-intl: routing (locales), request (loads the messages), navigation (Link, router)
 ├── messages/                 # the INTERFACE texts, en.json and es.json: menu, headings, form, errors
@@ -67,6 +67,12 @@ src/
 │   ├── contact.ts            # contact form rules (limits, validation, honeypot) shared by form and API
 │   ├── contact-request.ts    # browser: sends the contact form, with its reCAPTCHA token
 │   ├── contact-outcome.ts    # what the visitor is told for each answer to the contact form
+│   ├── contact-form-state.ts # what the contact form shows and how each step changes it, pure
+│   ├── contact-form-view.ts  # what each part of the contact form receives for a state, pure
+│   ├── contact-form-focus.ts # moves the focus to where a failure of the contact form is read, and keeps it in view with what to do
+│   ├── contact-form-close.ts # closes the window of the contact form once the message is sent
+│   ├── focus.ts              # when the page may move the focus, and which button gets it back from a window
+│   ├── modal-scroll.ts       # scrolls what a window holds with the keys on small screens, and tells whether it has to
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
 │   ├── sections.ts           # the ids of the sections, their order and which ones have the grey background
@@ -79,7 +85,8 @@ src/
 │   ├── shared-cookie.ts      # the text of the cookies shared with the other moilolon.com sites, and which hosts are theirs
 │   ├── lang.ts               # the language: which path has one, and the shared cookie that remembers it
 │   ├── testing/              # tests only: modules.ts (loads the site's modules in Node), services.ts (stand-ins of the services),
-│   │                         #   components.ts (draws a component to HTML), pages.ts (runs the layout and the page), recaptcha.ts (its script in the browser)
+│   │                         #   components.ts (draws a component to HTML), pages.ts (runs the layout and the page), recaptcha.ts (its script in the browser),
+│   │                         #   focus.ts (the focus and the scroll of the page)
 │   ├── page-metadata.ts      # what the page tells search engines and shared links, built from the profile
 │   ├── site.ts               # SITE_URL, the base of every absolute URL
 │   ├── theme.ts              # inline script that sets <html data-theme> before paint
