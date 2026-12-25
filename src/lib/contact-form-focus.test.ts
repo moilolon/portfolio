@@ -144,6 +144,19 @@ describe('what a small window shows after a failure', () => {
     assert.deepEqual(scrolled(drawn, drawn.email), ['email']);
   });
 
+  it('is not left to the browser, which would scroll by itself to what takes the focus', () => {
+    for (const isSmall of [true, false]) {
+      const drawn = drawForm({ hasBox: true, isSmall });
+
+      scrolled(drawn, null);
+      assert.deepEqual(drawn.email.focus.mock.calls.map((made) => made.arguments), [[{ preventScroll: isSmall }]]);
+    }
+  });
+
+  it('is the button when that is all there is to show', () => {
+    assert.deepEqual(scrolled(drawForm({ isSmall: true }), null, failed), ['send']);
+  });
+
   it('stays as the browser leaves it from `sm` up', () => {
     const drawn = drawForm({ hasBox: true });
 

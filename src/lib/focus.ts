@@ -7,10 +7,11 @@ export const isDrawn = (element: HTMLElement): boolean => element.offsetParent !
 // gone on to another control or is typing in it. Nobody uses it when it is nowhere, on something
 // that Tab does not reach (the page, or a window itself, where WebKit leaves it after a click on a
 // button), in a window that is closing or, when given, still in the control the visitor acted from.
-export function moveFocus(target: HTMLElement | null | undefined, from: Element | null = null): void {
+// The browser scrolls to it, unless the caller does.
+export function moveFocus(target: HTMLElement | null | undefined, from: Element | null = null, preventScroll = false): void {
   const focused = document.activeElement as HTMLElement | null;
   if (!focused || focused === from || focused.tabIndex < 0 || focused.closest('[inert]')) {
-    target?.focus();
+    target?.focus({ preventScroll });
   }
 }
 
