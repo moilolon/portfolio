@@ -14,8 +14,8 @@
 | The name or the address of the CV | `src/lib/cv/file-name.ts` |
 | How a section looks or behaves | `src/components/sections/<Section>.tsx` |
 | The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path there |
-| A new section | its id in `SECTIONS` (`src/lib/sections.ts`), a component in `sections/` drawn inside `ui/Section`, added to `Sections.tsx`, and a link in `Navbar.tsx` |
-| The order of the sections or their backgrounds | `src/lib/sections.ts`; the menu does not read it, so change the order of `navItems` in `Navbar.tsx` too |
+| A new section | its id in `SECTIONS` (`src/lib/sections.ts`), a component in `sections/` drawn inside `ui/Section`, added to `Sections.tsx`, and its name in the `nav` namespace of `src/messages/`, for the menu |
+| The order of the sections, their backgrounds, which ones the menu links to | `src/lib/sections.ts` |
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts`; one that another section already draws is imported from there |
 | A text of the interface (menu, heading, button, error) | `src/messages/en.json` **and** `es.json`, read with `useTranslations()` |
 | Colors, theme variables, keyframes | `src/app/globals.css` |
