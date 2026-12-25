@@ -127,7 +127,7 @@ component, or it ships to the browser.
 
 - Tailwind utility classes in the JSX. Tailwind 4 has no config file: tokens and
   `@keyframes` are declared in `globals.css` (`@theme`, CSS variables).
-- The site is drawn with the font of the system, the default `font-sans` of Tailwind: it loads no font.
+- The site is drawn with the font of the system, the default font of Tailwind: it loads no font.
 - The theme is `<html data-theme="light|dark">`: the inline script in `src/lib/theme.ts` sets it
   before paint from the cookie shared with the other moilolon.com sites (`moilolon-theme`),
   the saved choice (`localStorage.theme`) or `prefers-color-scheme`, and `ThemeToggle` switches
