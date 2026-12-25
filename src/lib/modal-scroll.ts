@@ -17,17 +17,32 @@ const MOVES: Record<string, (content: HTMLElement) => number> = {
   'Home': (content) => -content.scrollHeight,
   ' ': pageOf,
   'Shift+ ': (content) => -pageOf(content),
+  'Control+End': (content) => content.scrollHeight,
+  'Control+Home': (content) => -content.scrollHeight,
+  // Cmd, on a Mac
+  'Meta+ArrowDown': (content) => content.scrollHeight,
+  'Meta+ArrowUp': (content) => -content.scrollHeight,
 };
+
+// The key with the modifiers it is pressed with, as `MOVES` names it
+const nameOf = ({ key, ctrlKey, altKey, metaKey, shiftKey }: ScrollKey) =>
+  [ctrlKey && 'Control', altKey && 'Alt', metaKey && 'Meta', shiftKey && 'Shift', key].filter(Boolean).join('+');
 
 const isScrollable = (content: HTMLElement) => content.scrollHeight > content.clientHeight;
 
-// Scrolls the content with a key pressed outside it. Inside, the browser does it.
+// Whether the focus is in a control that is not of the window, which keeps its keys: an extension of
+// the browser may draw one over the page
+const isElsewhere = (focused: Element | null, content: HTMLElement) =>
+  focused !== null && focused !== document.body && !content.closest('[role="dialog"]')?.contains(focused);
+
+// Scrolls the content with a key pressed in the rest of its window, or nowhere. Inside, the browser
+// does it.
 export function scrollWithKey(event: ScrollKey, content: HTMLElement): void {
-  const move = MOVES[event.shiftKey ? `Shift+${event.key}` : event.key];
+  const move = MOVES[nameOf(event)];
   const focused = document.activeElement as HTMLElement | null;
   // Space presses the control that has the focus
   const isPress = event.key === ' ' && focused !== null && focused.tabIndex >= 0;
-  if (!move || event.ctrlKey || event.altKey || event.metaKey || isPress) {
+  if (!move || isPress || isElsewhere(focused, content)) {
     return;
   }
   if (content.contains(focused) || content.closest('[inert]') || !isScrollable(content)) {

@@ -187,8 +187,8 @@ component, or it ships to the browser.
       (fonts, styles, the server functions of next-intl) and gives what the page returns, without
       drawing its components.
 - `recaptcha.ts`, next to them, stands for the script of reCAPTCHA in the browser: import it first
-  too when what is tested sends the contact form. `focus.ts` stands for the elements and the focus of
-  the page.
+  too when what is tested sends the contact form. `focus.ts` stands for what the page has
+  of the elements, the focus, the scroll, the keys, the sizes and the width of the screen.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
 - Logic that lives in a file Node cannot load (the proxy) is tested by
   moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.

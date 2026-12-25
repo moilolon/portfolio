@@ -30,6 +30,15 @@ describe('moveFocus', () => {
     assert.equal(moves(sender), false);
   });
 
+  it('lets the browser scroll to it, unless the caller does', () => {
+    const target = element();
+    focusOn(null);
+
+    moveFocus(target);
+    moveFocus(target, null, true);
+    assert.deepEqual(target.focus.mock.calls.map((made) => made.arguments), [[{ preventScroll: false }], [{ preventScroll: true }]]);
+  });
+
   it('does nothing without a place to go to', () => {
     focusOn(null);
     assert.doesNotThrow(() => moveFocus(undefined));
