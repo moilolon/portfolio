@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Geist } from 'next/font/google';
 import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -12,11 +11,6 @@ import { getPersonalInfo } from '@/lib/constants/information';
 import { pageMetadata } from '@/lib/page-metadata';
 import { themeInitScript } from '@/lib/theme';
 import '../globals.css';
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
 
 interface LocaleParams {
   params: Promise<{ locale: string }>;
@@ -56,9 +50,7 @@ export default async function LocaleLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body
-        className={`${geistSans.variable} antialiased`}
-      >
+      <body className="antialiased">
         <NextIntlClientProvider>
           {children}
         </NextIntlClientProvider>
