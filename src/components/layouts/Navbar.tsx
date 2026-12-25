@@ -7,9 +7,7 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { MenuIcon } from '@/components/icons/navigation';
 import { Link } from '@/i18n/navigation';
-
-// The section anchors; their label is the message "nav.<id>"
-const navItems = ['technologies', 'experience', 'projects', 'training', 'about'] as const;
+import { LINKED_SECTIONS } from '@/lib/sections';
 
 interface NavbarProps {
   // For the contact window. A prop: a client component cannot read the content
@@ -54,7 +52,8 @@ export default function Navbar({ contactEmail }: NavbarProps) {
           </div>
           <div className="hidden lg:block">
             <div className="ml-10 flex items-center space-x-4">
-              {navItems.map((item) => (
+              {/* The label of each section is the message "nav.<id>" */}
+              {LINKED_SECTIONS.map((item) => (
                 <a
                   key={item}
                   href={`#${item}`}
@@ -142,7 +141,7 @@ function MobileMenu({ toggleRef, onContact }: MobileMenuProps) {
       {isOpen && (
         <div id={menuId} className="absolute top-16 left-0 right-0 bg-background shadow-lg p-4 dark:border-b dark:border-border">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            {navItems.map((item) => (
+            {LINKED_SECTIONS.map((item) => (
               <a
                 key={item}
                 href={`#${item}`}

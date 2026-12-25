@@ -2,14 +2,24 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ReactNode } from 'react';
 import { returnedBy } from '../../lib/testing/pages.ts';
-import { buttonsOf, disclosures, draw, elementsOf, press, textIn, withId } from '../../lib/testing/components.ts';
+import { SECTIONS } from '../../lib/sections.ts';
+import { attribute, buttonsOf, disclosures, draw, elementsOf, press, textIn, withId } from '../../lib/testing/components.ts';
 
 const { default: Navbar } = await import('./Navbar.tsx');
 
 // The mobile menu, taken from the bar: it is not exported, and the rest of the bar needs a router
-const { type } = elementsOf(returnedBy(Navbar, { contactEmail: 'me@example.com' }, 'en'))
-  .find((element) => typeof element.type === 'function' && element.type.name === 'MobileMenu')!;
+const bar = elementsOf(returnedBy(Navbar, { contactEmail: 'me@example.com' }, 'en'));
+const { type } = bar.find((element) => typeof element.type === 'function' && element.type.name === 'MobileMenu')!;
 const MobileMenu = type as (props: object) => ReactNode;
+
+// Every section but the first, where the page starts
+const anchors = SECTIONS.slice(1).map((id) => `#${id}`);
+
+describe('the links of the bar', () => {
+  it('are the sections of the page, in their order', () => {
+    assert.deepEqual(bar.filter((element) => element.type === 'a').map(({ props }) => props.href), anchors);
+  });
+});
 
 describe('the mobile menu', () => {
   // One name for both states, so without a verb: open, the button closes the menu
@@ -32,6 +42,11 @@ describe('the mobile menu', () => {
     assert.deepEqual(buttonsOf(withId(open, controls)[0]).map(({ text }) => text), ['Contact']);
 
     assert.deepEqual(disclosures(menu(2), button), closed);
+  });
+
+  it('links to the sections of the page, in their order', () => {
+    const links = menu(1).match(/<a[^>]*>/g) ?? [];
+    assert.deepEqual(links.map((tag) => attribute(tag, 'href')), anchors);
   });
 
   it('has the same id each time, so that the server and the browser agree', () => {

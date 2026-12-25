@@ -17,7 +17,6 @@
   --color-card: var(--card);
   --color-border: var(--border);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 /* The site switcher (<moilolon-nav>, loaded from moilolon.com) wears the colors of the page */

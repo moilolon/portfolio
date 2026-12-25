@@ -30,7 +30,7 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 - **Google reCAPTCHA v3** (script loaded by `src/lib/recaptcha.ts`, no library) — the token
   (action `contact`) is verified server-side in the API route, checking action and score.
 - **Vercel** hosting, **Vercel Analytics** and **Speed Insights** (mounted in `layout.tsx`).
-- **Geist** Sans / Mono through `next/font`.
+- **Geist** Sans through `next/font`.
 
 ## Architecture (quick reference)
 
@@ -75,7 +75,7 @@ src/
 │   ├── modal-scroll.ts       # scrolls what a window holds with the keys on small screens, and tells whether it has to
 │   ├── error-summary.ts      # server only: what the logs may say of an error, without what a visitor wrote
 │   ├── contact-delivery.ts   # send the notification, record the result; the retry of the cron and its limits
-│   ├── sections.ts           # the ids of the sections, their order and which ones have the grey background
+│   ├── sections.ts           # the ids of the sections, their order, which ones the menu links to and which have the grey background
 │   ├── project-filters.ts    # the technology filters of the projects: their ranking, which are on screen, which projects each leaves
 │   ├── supabase/             # server only: client.ts (secret key), contact-messages.ts (the only file that names the table)
 │   ├── resend/               # client.ts, contact.ts (sends the notification), contact-email.ts (its subject, text and HTML, escaped)
