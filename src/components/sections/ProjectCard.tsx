@@ -20,6 +20,8 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCardProps) {
   const t = useTranslations('projects');
+  const titleId = useId();
+  const buttonId = useId();
   const detailsId = useId();
 
   return (
@@ -35,7 +37,7 @@ export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCa
 
       <div className="p-6">
         <div className="flex justify-between items-start mb-2">
-          <h3 className="text-xl font-semibold md:line-clamp-2 md:min-h-14" title={project.name}>{project.name}</h3>
+          <h3 id={titleId} className="text-xl font-semibold md:line-clamp-2 md:min-h-14" title={project.name}>{project.name}</h3>
           <span className="text-sm text-foreground/60 shrink-0 ml-4 text-right">{project.owner}</span>
         </div>
 
@@ -54,7 +56,10 @@ export default function ProjectCard({ project, isExpanded, onToggle }: ProjectCa
 
         <div className="flex justify-between items-center">
           <button
+            id={buttonId}
             onClick={onToggle}
+            // Its own text and the project: every card has a button with the same text
+            aria-labelledby={`${buttonId} ${titleId}`}
             aria-expanded={isExpanded}
             // Closed, the details are not in the page: there is nothing to point at
             aria-controls={isExpanded ? detailsId : undefined}

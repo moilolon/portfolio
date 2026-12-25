@@ -91,8 +91,9 @@ component, or it ships to the browser.
   from `page.tsx`). The adapters and the Supabase client start with `import 'server-only'`, which
   Next.js resolves without the package and fails the build, and `src/lib/client-imports.test.ts`
   follows the imports of every client component down to the JSON files.
-- Anything that opens or closes is a `<button>` with `aria-expanded` (and `aria-controls` when
-  it owns a panel), never a `<div>` with `onClick`.
+- Anything that opens or closes is a `<button>` with `aria-expanded`, never a `<div>` with `onClick`.
+  When it owns a panel it also has `aria-controls`, only while the panel is in the page: closed, the
+  id would name nothing.
 - The frame of a section is `ui/Section` and the name of a technology in its color is
   `ui/TechnologyChip`: a new size of the chip is a variant there, not another `<span>`. The filters
   of the projects are not chips but buttons, with a state, and `ProjectsGrid` draws them.

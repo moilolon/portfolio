@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { call, draw, press } from '../../lib/testing/components.ts';
+import { attribute, buttonsOf, call, disclosures, draw, press, textIn, withId } from '../../lib/testing/components.ts';
 import { namesInDailyUse, rankTechnologies } from '../../lib/project-filters.ts';
 import type { Project } from '@/types/projects';
 
@@ -26,29 +26,11 @@ const highlights = (html: string) => texts(html, /<li>(.*?)<\/li>/g);
 const chips = (html: string) => texts(html, /<span[^>]*rounded-full[^>]*>(.*?)<\/span>/g);
 const filters = (html: string) => texts(html, /<button[^>]* aria-pressed[^>]*>(.*?)<\/button>/g);
 
-// The value of an attribute in an opening tag, or null when the tag does not have it
-const attribute = (tag: string, name: string) => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? null;
-// What each button with that text tells a screen reader of what it opens
-const disclosures = (html: string, text: string) =>
-  [...html.matchAll(/(<button[^>]*>)([^<]*)<\/button>/g)]
-    .filter(([, , label]) => label === text)
-    .map(([, tag]) => ({ expanded: attribute(tag, 'aria-expanded'), controls: attribute(tag, 'aria-controls') }));
-// The HTML of the element that starts there, up to its own closing tag
-const elementAt = (html: string, start: number, name: string) => {
-  let depth = 0;
-  for (const { 0: tag, index } of html.slice(start).matchAll(new RegExp(`</?${name}(?=[ >])[^>]*>`, 'g'))) {
-    depth += tag.startsWith('</') ? -1 : 1;
-    if (depth === 0) {
-      return html.slice(start, start + index + tag.length);
-    }
-  }
-  throw new Error(`The <${name}> is not closed`);
-};
-// The HTML of each element with that id
-const withId = (html: string, id: string | null) =>
-  [...html.matchAll(/<([a-z][a-z0-9]*)[^>]* id="([^"]*)"[^>]*>/g)]
-    .filter(([, , found]) => found === id)
-    .map(({ 1: name, index }) => elementAt(html, index, name));
+// The elements that give its name to each button that does not take it from its text only
+const names = (html: string) => buttonsOf(html)
+  .map(({ tag }) => attribute(tag, 'aria-labelledby'))
+  .filter((ids) => ids !== null)
+  .map((ids) => ids.split(' ').map((id) => withId(html, id).map(textIn)));
 
 describe('ProjectCard', () => {
   const card = (technologies: string[], isExpanded = false, onToggle = () => {}) =>
@@ -145,6 +127,14 @@ describe('ProjectsGrid', () => {
     assert.deepEqual(details.map((found) => found.length), [1, 1]);
     assert.deepEqual(details.map(([found]) => highlights(found)[0]), ['Highlight of Shop', 'Highlight of Game']);
     assert.deepEqual(disclosures(html, 'View Details'), [{ expanded: 'false', controls: null }]);
+  });
+
+  it('names the button of each card with its own text, and then with the project it opens', () => {
+    assert.deepEqual(names(draw(ProjectsGrid, props, [toggle('Blog')])), [
+      [['View Details'], ['Shop']],
+      [['View Less'], ['Blog']],
+      [['View Details'], ['Game']],
+    ]);
   });
 
   it('leaves the projects of the pressed filter, and all of them when it is let go', () => {

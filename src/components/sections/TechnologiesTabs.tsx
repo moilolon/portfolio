@@ -30,6 +30,7 @@ export default function TechnologiesTabs({ technologies }: TechnologiesTabsProps
           <button
             key={tech.category}
             onClick={() => setActiveIndex(index)}
+            aria-pressed={activeIndex === index}
             className={`px-6 py-3 rounded-full text-sm font-medium transition-colors disabled:cursor-not-allowed cursor-pointer ${
               activeIndex === index
                 ? 'bg-foreground text-background'

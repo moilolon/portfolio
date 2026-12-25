@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import ContactModal from '@/components/modals/ContactModal';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
@@ -105,6 +105,7 @@ interface MobileMenuProps {
 function MobileMenu({ toggleRef, onContact }: MobileMenuProps) {
   const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
+  const menuId = useId();
 
   // Escape closes the menu and gives the focus back to its button
   useEffect(() => {
@@ -131,13 +132,14 @@ function MobileMenu({ toggleRef, onContact }: MobileMenuProps) {
         onClick={() => setIsOpen(!isOpen)}
         className="inline-flex items-center justify-center p-2 rounded-md hover:bg-foreground/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? menuId : undefined}
       >
         <span className="sr-only">{t('openMenu')}</span>
         <MenuIcon isOpen={isOpen} />
       </button>
 
       {isOpen && (
-        <div className="absolute top-16 left-0 right-0 bg-background shadow-lg p-4 dark:border-b dark:border-border">
+        <div id={menuId} className="absolute top-16 left-0 right-0 bg-background shadow-lg p-4 dark:border-b dark:border-border">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {navItems.map((item) => (
               <a
