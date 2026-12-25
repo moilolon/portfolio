@@ -18,8 +18,9 @@ const linked = SECTIONS.filter((id) => id !== SECTIONS[0]);
 const anchors = linked.map((id) => `#${id}`);
 
 describe('the links of the bar', () => {
-  it('are the sections of the page, in their order', () => {
-    assert.deepEqual(bar.filter((element) => element.type === 'a').map(({ props }) => props.href), anchors);
+  it('are the sections of the page, by their name and in their order', () => {
+    const links = bar.filter((element) => element.type === 'a').map(({ props }) => [props.href, props.children]);
+    assert.deepEqual(links, linked.map((id) => [`#${id}`, nav[id]]));
   });
 });
 
