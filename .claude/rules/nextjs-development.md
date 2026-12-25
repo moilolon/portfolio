@@ -183,7 +183,8 @@ component, or it ships to the browser.
       HTML with `react-dom/server`, after pressing the buttons it is told to. There is no DOM: no
       effects, focus or styles, nothing that changes after an `await`, and it presses only what the
       component itself returns, not what is inside its child components. Those are tested on their
-      own, as in `Projects.test.ts`.
+      own, as in `Projects.test.ts`. It also reads that HTML: the buttons (`buttonsOf()`), what they
+      say of what they open (`disclosures()`) and the whole element with an id (`withId()`).
     - `pages.ts`, for the layout and the page of a language: it stands for what only a build gives
       (fonts, styles, the server functions of next-intl) and gives what the page returns, without
       drawing its components.

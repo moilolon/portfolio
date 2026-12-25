@@ -9,7 +9,7 @@
     "training": "Training",
     "about": "About Me",
     "contact": "Contact",
-    "openMenu": "Open main menu",
+    "menu": "Main menu",
     "toggleTheme": "Toggle light and dark theme",
     "toggleThemeTitle": "Toggle theme",
     "language": "Language",
@@ -24,6 +24,7 @@
   },
   "technologies": {
     "title": "Technologies",
+    "categoryLabel": "Technology categories",
     "daily": "Daily use",
     "experienced": "Worked with"
   },

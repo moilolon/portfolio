@@ -12,7 +12,8 @@ const { type } = elementsOf(returnedBy(Navbar, { contactEmail: 'me@example.com' 
 const MobileMenu = type as (props: object) => ReactNode;
 
 describe('the mobile menu', () => {
-  const button = 'Open main menu';
+  // One name for both states, so without a verb: open, the button closes the menu
+  const button = 'Main menu';
   const closed = [{ expanded: 'false', controls: null }];
   const menu = (presses: number) => draw(
     MobileMenu,

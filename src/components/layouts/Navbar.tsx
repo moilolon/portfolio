@@ -134,7 +134,8 @@ function MobileMenu({ toggleRef, onContact }: MobileMenuProps) {
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
       >
-        <span className="sr-only">{t('openMenu')}</span>
+        {/* The same name open or closed: which of the two it is, aria-expanded says */}
+        <span className="sr-only">{t('menu')}</span>
         <MenuIcon isOpen={isOpen} />
       </button>
 
