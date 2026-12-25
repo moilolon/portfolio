@@ -47,6 +47,16 @@ describe('the rule for a path with a dot', () => {
     }
   });
 
+  // Next.js answers it with the data of a page, even when there is no such page
+  it('leaves whatever ends in .rsc alone, and nothing else that has it', () => {
+    for (const pathname of ['/zzz.rsc', '/a.b/zzz.rsc', '/index.rsc']) {
+      assert.equal(isTaken(pathname), false, pathname);
+    }
+    for (const pathname of ['/zzz.rsc.png', '/zzz.rscx', '/zzz.rsc/a']) {
+      assert.equal(isTaken(pathname), true, pathname);
+    }
+  });
+
   it('leaves a path without a dot to the proxy', () => {
     for (const pathname of ['/', '/zzz', '/en', '/unknown-file/a']) {
       assert.equal(isTaken(pathname), false, pathname);
@@ -94,6 +104,13 @@ describe('a path with a dot that is no file', () => {
         assert.match(location, /^\/(en|es)\//, address);
         assert.equal(new URL(location, 'https://site.example').host, 'site.example', address);
       }
+    }
+  });
+
+  // The rule does not send one here: without this it would fail with a 500
+  it('is not found when it already has a language', () => {
+    for (const locale of LOCALES) {
+      assert.throws(() => ask(`/${locale}/zzz.png`), { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' }, locale);
     }
   });
 
