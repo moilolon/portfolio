@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { notFound, useServerInsertedHTML } from 'next/navigation';
 import { blankPageThemeScript } from '@/lib/theme';
 
@@ -9,7 +10,16 @@ import { blankPageThemeScript } from '@/lib/theme';
 // empty page, and `Html` keeps what it writes. It has to be asked for before notFound(), in the same
 // component, or the page can fail before it is there.
 export default function UnknownPage(): never {
-  useServerInsertedHTML(() => <script dangerouslySetInnerHTML={{ __html: blankPageThemeScript }} />);
+  // Next.js asks again for each piece of the page it sends. Only the first gets the script: a copy that
+  // ran after React has drawn the page would write the background again, and nothing would remove it.
+  const isInserted = useRef(false);
+  useServerInsertedHTML(() => {
+    if (isInserted.current) {
+      return null;
+    }
+    isInserted.current = true;
+    return <script dangerouslySetInnerHTML={{ __html: blankPageThemeScript }} />;
+  });
 
   notFound();
 }

@@ -9,7 +9,7 @@ const { ServerInsertedHTMLContext } = await import('next/navigation.js');
 const { default: UnknownPage } = await import('./page.tsx');
 
 // Draws the page as the server does: what it asks to put in the empty page Next.js sends instead of
-// it, and the error that makes Next.js send that page
+// it, in the first piece and in the next one, and the error that makes Next.js send that page
 function sent() {
   const asked: (() => ReactNode)[] = [];
   let error: unknown;
@@ -22,7 +22,8 @@ function sent() {
   } catch (thrown) {
     error = thrown;
   }
-  return { html: asked.map((html) => renderToStaticMarkup(html())), error };
+  const piece = () => asked.map((html) => renderToStaticMarkup(html()));
+  return { first: piece(), next: piece(), error };
 }
 
 describe('a path that is not a page', () => {
@@ -31,7 +32,9 @@ describe('a path that is not a page', () => {
   });
 
   // The script of the layout does not run there: the layout is drawn in the browser
-  it('has the theme in the empty page that is sent', () => {
-    assert.deepEqual(sent().html, [`<script>${blankPageThemeScript}</script>`]);
+  it('has the theme in the empty page that is sent, once', () => {
+    const { first, next } = sent();
+    assert.deepEqual(first, [`<script>${blankPageThemeScript}</script>`]);
+    assert.deepEqual(next, ['']);
   });
 });
