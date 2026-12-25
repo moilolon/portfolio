@@ -33,11 +33,22 @@ const disclosures = (html: string, text: string) =>
   [...html.matchAll(/(<button[^>]*>)([^<]*)<\/button>/g)]
     .filter(([, , label]) => label === text)
     .map(([, tag]) => ({ expanded: attribute(tag, 'aria-expanded'), controls: attribute(tag, 'aria-controls') }));
-// The HTML from the opening tag of each element with that id
+// The HTML of the element that starts there, up to its own closing tag
+const elementAt = (html: string, start: number, name: string) => {
+  let depth = 0;
+  for (const { 0: tag, index } of html.slice(start).matchAll(new RegExp(`</?${name}(?=[ >])[^>]*>`, 'g'))) {
+    depth += tag.startsWith('</') ? -1 : 1;
+    if (depth === 0) {
+      return html.slice(start, start + index + tag.length);
+    }
+  }
+  throw new Error(`The <${name}> is not closed`);
+};
+// The HTML of each element with that id
 const withId = (html: string, id: string | null) =>
-  [...html.matchAll(/<[a-z]+[^>]* id="([^"]*)"[^>]*>/g)]
-    .filter(([, found]) => found === id)
-    .map(({ index }) => html.slice(index));
+  [...html.matchAll(/<([a-z][a-z0-9]*)[^>]* id="([^"]*)"[^>]*>/g)]
+    .filter(([, , found]) => found === id)
+    .map(({ 1: name, index }) => elementAt(html, index, name));
 
 describe('ProjectCard', () => {
   const card = (technologies: string[], isExpanded = false, onToggle = () => {}) =>
@@ -64,8 +75,24 @@ describe('ProjectCard', () => {
     assert.equal(expanded, 'true');
     const details = withId(open, controls);
     assert.equal(details.length, 1);
+    // All the details, and nothing else: not the button, nor the rest of the card
     assert.deepEqual(highlights(details[0]), ['Highlight of Shop']);
+    assert.match(details[0], />Technologies Used:</);
+    assert.deepEqual(chips(details[0]), ['Java']);
+    assert.doesNotMatch(details[0], /<button/);
     assert.deepEqual(titles(details[0]), []);
+  });
+
+  it('does not announce a window: the details open in the card', () => {
+    for (const isExpanded of [false, true]) {
+      assert.doesNotMatch(draw(ProjectCard, card(['Java'], isExpanded)), /aria-haspopup/);
+    }
+  });
+
+  it('gives the details the same id each time, so that the server and the browser agree', () => {
+    const open = () => draw(ProjectCard, card(['Java'], true));
+
+    assert.equal(open(), open());
   });
 
   it('asks to be opened or closed when its button is pressed', () => {
@@ -163,6 +190,10 @@ describe('ProjectsGrid', () => {
       assert.equal(groups.length, 1);
       assert.match(groups[0], /^<div[^>]* role="group"/);
     }
+  });
+
+  it('gives the group of filters the same id each time, so that the server and the browser agree', () => {
+    assert.equal(draw(ProjectsGrid, props), draw(ProjectsGrid, props));
   });
 });
 
