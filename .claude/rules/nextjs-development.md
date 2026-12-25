@@ -13,7 +13,7 @@
 | How the CV looks, its section titles | `src/lib/cv/CvDocument.tsx`, the `cv` namespace of `src/messages/` |
 | The name or the address of the CV | `src/lib/cv/file-name.ts` |
 | How a section looks or behaves | `src/components/sections/<Section>.tsx` |
-| The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path there |
+| The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path there, with the theme (*Styling*) |
 | A new section | its id in `SECTIONS` (`src/lib/sections.ts`), a component in `sections/` drawn inside `ui/Section`, added to `Sections.tsx`, and a link in `Navbar.tsx` |
 | The order of the sections or their backgrounds | `src/lib/sections.ts`; the menu does not read it, so change the order of `navItems` in `Navbar.tsx` too |
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts`; one that another section already draws is imported from there |
@@ -80,7 +80,7 @@ component, or it ships to the browser.
 - Props typed with an `interface <Name>Props` next to the component; shared content types go
   in `src/types/`.
 - Server components by default. Add `'use client'` only for state, effects, handlers or
-  browser APIs — today: Html, Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
+  browser APIs — today: `[...rest]/page.tsx`, Html, Navbar, ExperienceCards, ProjectsGrid, ProjectCard, TechnologiesTabs,
   ContactForm, Field, FormFooter, ContactModal, Modal, ModalContent, Portal, Toast, ThemeToggle,
   LanguageSwitcher.
 - A section that needs state is split in two: the section itself (`Experience.tsx`, a server
@@ -132,7 +132,10 @@ component, or it ships to the browser.
   the saved choice (`localStorage.theme`) or `prefers-color-scheme`, and `ThemeToggle` switches
   it and saves it with `saveTheme()`. Another language mounts `<html>` again, and React removes the
   attributes it did not write: `layouts/Html` keeps the theme, and any other attribute that a script
-  writes there needs its prop in it too. The CSS variables in `globals.css` and the `dark:` variant
+  writes there needs its prop in it too. The 404 is the page where that script does not run: Next.js
+  sends an empty page and React draws the layout in the browser, so `[...rest]/page.tsx` puts
+  `blankPageThemeScript` in that empty page with `useServerInsertedHTML`, with the background too,
+  copied from `globals.css` (a test compares them). The CSS variables in `globals.css` and the `dark:` variant
   (`@custom-variant dark`) follow it; every new color needs its dark counterpart.
 - Cards use `bg-card` plus `dark:border dark:border-border` (shadows are invisible in dark).
   Technology colors may be CSS variables (`var(--foreground)`), so tint them with `tint()`
