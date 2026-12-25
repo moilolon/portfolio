@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { THEME_BACKGROUNDS } from '../lib/theme.ts';
 
 const SRC = new URL('../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file.replaceAll('\\', '/'), SRC), 'utf8');
@@ -31,6 +32,13 @@ describe('globals.css', () => {
     const light = declaredIn(':root');
     assert.ok(light.length > 0);
     assert.deepEqual(declaredIn(':root[data-theme="dark"]'), light);
+  });
+
+  // The page that arrives without these styles writes them by itself
+  it('has the background that the 404 has before its styles', () => {
+    const backgroundOf = (selector: string) => blockOf(selector).match(/--background: ([^;]+);/)?.[1];
+
+    assert.deepEqual({ light: backgroundOf(':root'), dark: backgroundOf(':root[data-theme="dark"]') }, THEME_BACKGROUNDS);
   });
 
   it('has no color that nothing uses', () => {

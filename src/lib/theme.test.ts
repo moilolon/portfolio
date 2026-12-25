@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { saveTheme, THEME_STORAGE_KEY, themeInitScript } from './theme.ts';
+import { blankPageThemeScript, saveTheme, THEME_BACKGROUNDS, THEME_STORAGE_KEY, themeInitScript } from './theme.ts';
 
 const unavailable = () => {
   throw new Error('the storage is unavailable');
@@ -13,16 +13,24 @@ interface Visit {
   prefersDark?: boolean;
 }
 
-// The theme the script leaves in <html>, given what it finds in the browser
-function themeOf({ cookie = '', stored = {}, prefersDark = false }: Visit): string | undefined {
+// The theme and the background a script leaves in <html>, given what it finds in the browser
+function htmlAfter(script: string, { cookie = '', stored = {}, prefersDark = false }: Visit) {
   const html = new Map<string, string>();
-  const page = { cookie, documentElement: { setAttribute: (name: string, value: string) => html.set(name, value) } };
+  const style: { background?: string } = {};
+  const documentElement = {
+    style,
+    getAttribute: (name: string) => html.get(name) ?? null,
+    setAttribute: (name: string, value: string) => html.set(name, value),
+  };
+  const page = { cookie, documentElement };
   const storage = { getItem: (key: string) => (stored ? stored[key] ?? null : unavailable()) };
   const matchMedia = (query: string) => ({ matches: query === '(prefers-color-scheme: dark)' && prefersDark });
 
-  new Function('document', 'localStorage', 'window', themeInitScript)(page, storage, { matchMedia });
-  return html.get('data-theme');
+  new Function('document', 'localStorage', 'window', script)(page, storage, { matchMedia });
+  return { theme: html.get('data-theme'), background: style.background };
 }
+
+const themeOf = (visit: Visit) => htmlAfter(themeInitScript, visit).theme;
 
 describe('themeInitScript', () => {
   it('uses the shared cookie, wherever it is among the others', () => {
@@ -61,6 +69,25 @@ describe('themeInitScript', () => {
   it('is light when the storage cannot be read, unless the cookie says otherwise', () => {
     assert.equal(themeOf({ stored: null, prefersDark: true }), 'light');
     assert.equal(themeOf({ cookie: 'moilolon-theme=dark', stored: null }), 'dark');
+  });
+});
+
+describe('blankPageThemeScript', () => {
+  it('sets the theme that any other page would have, and its background', () => {
+    const visits: Visit[] = [
+      { prefersDark: true },
+      { prefersDark: false },
+      { stored: { [THEME_STORAGE_KEY]: 'dark' } },
+      { stored: { [THEME_STORAGE_KEY]: 'light' }, prefersDark: true },
+      { cookie: 'moilolon-theme=dark', stored: { [THEME_STORAGE_KEY]: 'light' } },
+      { stored: null, prefersDark: true },
+    ];
+
+    for (const visit of visits) {
+      const theme = themeOf(visit) as keyof typeof THEME_BACKGROUNDS;
+
+      assert.deepEqual(htmlAfter(blankPageThemeScript, visit), { theme, background: THEME_BACKGROUNDS[theme] });
+    }
   });
 });
 

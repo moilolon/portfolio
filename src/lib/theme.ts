@@ -28,6 +28,16 @@ export const themeInitScript = `(function () {
   }
 })();`;
 
+// The background of each theme, as in src/app/globals.css (src/app/globals.test.ts compares them)
+export const THEME_BACKGROUNDS: Record<Theme, string> = { light: '#ffffff', dark: '#0a0a0a' };
+
+// For a page that arrives empty and without the styles (the 404): the theme, and its background so that
+// the wait for the page is not a white flash. React removes the background when it draws the page.
+export const blankPageThemeScript = `${themeInitScript}
+(function (html) {
+  html.style.background = html.getAttribute('${THEME_ATTRIBUTE}') === 'dark' ? '${THEME_BACKGROUNDS.dark}' : '${THEME_BACKGROUNDS.light}';
+})(document.documentElement);`;
+
 // Saves the choice for this site and, on the published domain, for the other sites too. Anywhere
 // else there is no cookie, unlike the language: this browser's storage is enough.
 export function saveTheme(theme: Theme) {
