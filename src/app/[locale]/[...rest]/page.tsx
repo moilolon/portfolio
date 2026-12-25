@@ -8,7 +8,7 @@ import { blankPageThemeScript } from '@/lib/theme';
 // the browser, and a script that React draws there does not run. The one of the theme goes in that
 // empty page, and `Html` keeps what it writes. It has to be asked for before notFound(), in the same
 // component, or the page can fail before it is there.
-export default function UnknownPage() {
+export default function UnknownPage(): never {
   useServerInsertedHTML(() => <script dangerouslySetInnerHTML={{ __html: blankPageThemeScript }} />);
 
   notFound();
