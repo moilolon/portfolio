@@ -13,7 +13,7 @@
 | How the CV looks, its section titles | `src/lib/cv/CvDocument.tsx`, the `cv` namespace of `src/messages/` |
 | The name or the address of the CV | `src/lib/cv/file-name.ts` |
 | How a section looks or behaves | `src/components/sections/<Section>.tsx` |
-| The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path there |
+| The 404 page | `src/app/[locale]/not-found.tsx`, texts in the `notFound` namespace; `[...rest]/page.tsx` sends every unknown path of a language there, and `src/proxy.ts` the ones without language; one with a dot (`/zzz.png`) gets to it through the rewrite of `next.config.ts` and `src/app/unknown-file` |
 | A new section | its id in `SECTIONS` (`src/lib/sections.ts`), a component in `sections/` drawn inside `ui/Section`, added to `Sections.tsx`, and its name in the `nav` namespace of `src/messages/`, for the menu |
 | The order of the sections, their backgrounds, which ones the menu links to | `src/lib/sections.ts` |
 | An icon | `src/components/icons/<section>/<Name>Icon.tsx`, exported from that folder's `index.ts`; one that another section already draws is imported from there |
@@ -49,6 +49,11 @@ component, or it ships to the browser.
   sites (`src/lib/lang.ts`), not in next-intl's own cookie, which is turned off. Only the language
   switcher writes it. `src/proxy.ts` (what Next.js called middleware before version 16) reads it for a URL without language and falls back to
   the browser's language. A URL with language always wins.
+- The proxy does not run for a path with a dot, so files are served as they are. The rewrite in
+  `next.config.ts` acts only when no file has answered, and `src/app/unknown-file` asks the proxy for
+  the language. Do not widen the proxy for this instead: it runs before the files, and Vercel can
+  serve the scripts of its analytics from an address that only it knows. What Next.js looks for after
+  that rewrite (a dynamic route, as the CV) has to be left out of it if its address has a dot.
 - Internal links to a page go through `Link` of `src/i18n/navigation.ts`, which adds the
   language; section anchors are plain `<a href="#id">`.
 - The contact API answers with codes (`ContactApiError`, `ContactErrorCode` in
@@ -196,8 +201,9 @@ component, or it ships to the browser.
   too when what is tested sends the contact form. `focus.ts` stands for what the page has
   of the elements, the focus, the scroll, the keys, the sizes and the width of the screen.
 - Test the rules, not the framework: validation, content helpers, anything with branches.
-- Logic that lives in a file Node cannot load (the proxy) is tested by
-  moving the decision to a pure function in `src/lib/`, as `sharedLanguagePath()` for the proxy.
+- Logic that lives in a file hard to load in Node is tested by moving the decision to a pure function
+  in `src/lib/`, as `sharedLanguagePath()` for the proxy. The proxy itself, which paths it runs for and
+  the rewrite of `next.config.ts` load after importing `pages.ts`, as in `src/proxy.test.ts`.
 
 ## Before calling it done
 

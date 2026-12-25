@@ -20,6 +20,7 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything but the API, Next.js and Vercel internals, and files (icon.svg, the CV, images)
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // Everything but the API, Next.js and Vercel internals, and files (icon.svg, the CV, images). A path
+  // with a dot that is not a file comes back here through src/app/unknown-file (see next.config.ts)
+  matcher: ['/((?!(?:api|_next|_vercel)(?:/|$)|.*\\..*).*)'],
 };
