@@ -65,3 +65,36 @@ export function call(prop: string, matches: (element: Element) => boolean, ...re
 // Presses the button with that text
 export const press = (text: string): Step =>
   call('onClick', ({ type, props }) => type === 'button' && textOf(props.children) === text);
+
+// The value of an attribute in an opening tag, or null when the tag does not have it
+export const attribute = (tag: string, name: string) => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? null;
+
+// What a piece of HTML says, without its tags
+export const textIn = (html: string) => html.replace(/<[^>]*>/g, '');
+
+// Every button of the HTML: its opening tag and its text
+export const buttonsOf = (html: string) =>
+  [...html.matchAll(/(<button[^>]*>)(.*?)<\/button>/g)].map(([, tag, inside]) => ({ tag, text: textIn(inside) }));
+
+// What each button with that text tells a screen reader of what it opens
+export const disclosures = (html: string, text: string) => buttonsOf(html)
+  .filter((button) => button.text === text)
+  .map(({ tag }) => ({ expanded: attribute(tag, 'aria-expanded'), controls: attribute(tag, 'aria-controls') }));
+
+// The HTML of the element that starts there, up to its own closing tag
+function elementAt(html: string, start: number, name: string): string {
+  let depth = 0;
+  for (const { 0: tag, index } of html.slice(start).matchAll(new RegExp(`</?${name}(?=[ >])[^>]*>`, 'g'))) {
+    depth += tag.startsWith('</') ? -1 : 1;
+    if (depth === 0) {
+      return html.slice(start, start + index + tag.length);
+    }
+  }
+  throw new Error(`The <${name}> is not closed`);
+}
+
+// The HTML of each element with that id
+export const withId = (html: string, id: string | null) =>
+  [...html.matchAll(/<([a-z][a-z0-9]*)[^>]* id="([^"]*)"[^>]*>/g)]
+    .filter(([, , found]) => found === id)
+    .map(({ 1: name, index }) => elementAt(html, index, name));

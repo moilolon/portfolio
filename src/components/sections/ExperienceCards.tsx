@@ -35,7 +35,8 @@ export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
                 type="button"
                 onClick={() => toggleExpand(index)}
                 aria-expanded={expandedIndex === index}
-                aria-controls={`experience-${index}`}
+                // Closed, the job is not in the page: there is nothing to point at
+                aria-controls={expandedIndex === index ? `experience-${index}` : undefined}
                 className="flex w-full flex-col sm:flex-row sm:items-center justify-between text-left cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
               >
                 <span>

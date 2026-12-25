@@ -25,11 +25,12 @@ export default function TechnologiesTabs({ technologies }: TechnologiesTabsProps
   return (
     <Section id="technologies" title={t('title')}>
       {/* Category Tabs */}
-      <div className="flex flex-wrap justify-center gap-4 mb-12">
+      <div className="flex flex-wrap justify-center gap-4 mb-12" role="group" aria-label={t('categoryLabel')}>
         {technologies.map((tech, index) => (
           <button
             key={tech.category}
             onClick={() => setActiveIndex(index)}
+            aria-pressed={activeIndex === index}
             className={`px-6 py-3 rounded-full text-sm font-medium transition-colors disabled:cursor-not-allowed cursor-pointer ${
               activeIndex === index
                 ? 'bg-foreground text-background'
