@@ -14,7 +14,7 @@ One branch per feature or fix; keep it short-lived and synced with `main`.
 
 ## Commits
 
-Conventional format, imperative, lowercase, in English (pull request titles too):
+Conventional format, imperative, lowercase; in English, pull request titles too:
 
 ```text
 type(scope): description
