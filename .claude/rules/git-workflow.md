@@ -59,17 +59,18 @@ Examples: `feature(projects): add filtering by technology`,
 - Assignee: `moilolon`. The labeler workflow adds it when a pull request is opened or reopened; it
   skips Dependabot's, which come assigned from `dependabot.yml`.
 - Checks (`.github/workflows/checks.yml`, job `checks`), if the repo has them, must be green before
-  merging; what it runs and how it caches is in `CLAUDE.md` (*Commands*).
+  merging; what they run and how they cache is in `CLAUDE.md` (*Commands*).
 
 ## This repo
 
 - `npm run lint` and `npm test` must pass before committing.
 - Node is the same major everywhere, today 26 (LTS, with npm 11): `engines.node` in
-  `package.json` sets it for Vercel, `node-version` in `.github/workflows/` for CI, and the local
-  machine follows. Vercel only offers the even, long-term versions, so do not move to an odd one.
-  `@types/node` stays on that same major. A `package-lock.json` written by one npm
-  major can be rejected by `npm ci` on another, and then CI fails before the lint runs. When
-  the Node major changes, change the three places together.
+  `package.json` sets it for Vercel and for CI (`node-version-file` in
+  `.github/workflows/checks.yml`), and the local machine follows. Vercel only offers the even,
+  long-term versions, so do not move to an odd one. `@types/node` stays on that same major. A
+  `package-lock.json` written by one npm major can be rejected by `npm ci` on another, and then CI
+  fails before the lint runs. When the Node major changes, change `engines.node`, `@types/node` and
+  the local machine together.
 - `package.json` holds exact versions, without `^` or `~` (`.npmrc` sets `save-exact`, so
   `npm install <package>` writes them that way): Dependabot is what moves a version, and the
   file says which one is installed without reading the lockfile.
@@ -78,8 +79,8 @@ Examples: `feature(projects): add filtering by technology`,
   updates of npm, one per major, and the GitHub Actions monthly. Merge them when CI is green; a
   major deserves a look at its changelog first.
 - Every pull request carries at least one label. The `Label pull requests` workflow adds the
-  ones that follow from the changed files (`.github/labeler.yml`), except on the pull
-  requests of Dependabot, which labels its own. Check after opening: add by hand what the
+  ones that follow from the branch and from the changed files (`.github/labeler.yml`), except on
+  the pull requests of Dependabot, which labels its own. Check after opening: add by hand what the
   workflow cannot know (what the change is for, such as accessibility or performance) and
   whatever is missing. The labels of the repository
   are the list (`gh label list`); create one when none fits, and give it a rule in
