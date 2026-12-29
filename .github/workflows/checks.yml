@@ -1,8 +1,9 @@
 name: Run the checks
 
-# What a pull request must pass (Dependabot's too): lint, tests and build. The job is "checks",
-# the status the main ruleset requires. Two caches, both saved from main and shared with every
-# branch: npm's downloads (setup-node) and Next.js's build cache (.next/cache).
+# What a pull request must pass (Dependabot's too): lint, tests and build. The job "checks" is
+# the status the main ruleset requires. Two caches: npm's downloads (setup-node) and Next.js's
+# build cache (.next/cache). What main saves is shared with every branch; what a pull request
+# saves is its own.
 on:
   pull_request:
   push:

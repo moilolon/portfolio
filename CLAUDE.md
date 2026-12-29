@@ -114,8 +114,8 @@ What to check before calling a change done: `.claude/rules/nextjs-development.md
 *Before calling it done*).
 
 CI (`.github/workflows/checks.yml`, job `checks`) runs the lint, the tests and the build on every
-pull request and on `main`, with npm's downloads and Next.js's build cache (`.next/cache`) cached
-from `main`.
+pull request and on `main`. It caches npm's downloads and Next.js's build cache (`.next/cache`):
+what `main` saves is shared with every branch; what a pull request saves is its own.
 
 ## Screenshots
 
