@@ -1,7 +1,8 @@
 name: "Label pull requests"
 
-# Also assigns the pull request to the owner when it is opened with no assignee (workbench
-# convention).
+# Every pull request but Dependabot's is labelled by its branch and by the files it changes
+# (.github/labeler.yml) and, when it is opened or reopened, the owner is added as an assignee,
+# whether or not it already has one (workbench convention).
 
 # pull_request and not pull_request_target: the workflow and .github/labeler.yml are read from
 # the pull request itself, so a change to either is seen working before it is merged.
