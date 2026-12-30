@@ -1,16 +1,12 @@
-# Git Workflow
+# Git workflow
 
-Repository: `moilolon/portfolio`. Default branch: `main`, deployed by Vercel.
+Repository: `moilolon/portfolio`. Default branch: `main`.
 
 ## Branches
 
-Format: `<type>/<short-description>` (lowercase, kebab-case), always off `main`.
+Format `<type>/<short-description>`, lowercase kebab-case, always off `main`.
 
 Types: `feature`, `bugfix`, `hotfix`, `refactor`, `docs`, `style`, `test`, `chore`.
-
-Examples: `feature/add-dark-mode`, `bugfix/fix-mobile-nav`, `chore/migrate-cline-to-claude`.
-
-One branch per feature or fix; keep it short-lived and synced with `main`.
 
 ## Commits
 
@@ -22,26 +18,21 @@ type(scope): description
 [optional body: the why, when not obvious]
 ```
 
-- The scope is optional; the types are the ones above (history also has `feat` / `fix`; prefer
-  the list above).
+- The scope is optional; the types are the ones above.
 - One line of at most 72 characters with no trailing period, for example
   `feature(settings): add the settings page`.
 - A body only when the why is not obvious: a blank line, then lines wrapped at 72.
 - No `Co-Authored-By` or other attribution.
 
-Examples: `feature(projects): add filtering by technology`,
-`bugfix(navbar): close the mobile menu after navigation`.
-
 ## Pull requests
 
-- Title `type: Description` (e.g. `feature: Add Vercel Analytics and Speed Insights for
-  monitoring`), squash-merged into `main` (GitHub appends `(#N)`), with the PR title and body as
-  the commit.
-- Body: *What changes*, *Why* and *How to check it*; screenshots for UI.
+- Title `type: Description`, squash-merged into `main` (GitHub appends `(#N)`), with the PR title
+  and body as the commit.
+- Body: *What changes*, *Why* and *How to check it*.
 - Assignee: `moilolon`. The labeler workflow adds it when a pull request is opened or reopened; it
   skips Dependabot's, which come assigned from `dependabot.yml`.
 - Checks (`.github/workflows/checks.yml`, job `checks`), if the repo has them, must be green before
-  merging; what they run and how they cache is in `CLAUDE.md` (*Commands*).
+  merging.
 
 ## Versions
 
@@ -61,12 +52,17 @@ Examples: `feature(projects): add filtering by technology`,
 - When a pull request whose title releases a version is merged, `.github/workflows/release.yml`
   tags the squash commit as `vX.Y.Z` and publishes the release, with its notes grouped by label
   (`.github/release.yml`).
-- Those two workflows, their script (`.github/scripts/release.mjs`), `.github/release.yml` and the
-  common block of `.github/labeler.yml` come from workbench's templates: they are changed there,
-  not here.
+- Those two workflows, their script (`.github/scripts/release.mjs`), `.github/release.yml`, the
+  labeler workflow and the common block of `.github/labeler.yml` come from workbench's templates:
+  they are changed there, not here.
 
 ## This repo
 
+- `CLAUDE.md` says where `main` is deployed (at the top), and what the checks run and how they
+  cache (*Commands*).
+- One branch per feature or fix; keep it short-lived and synced with `main`.
+- The history also has commits of type `feat` and `fix`: write `feature` and `bugfix`.
+- The body of a pull request that changes the UI carries screenshots.
 - `npm run lint` and `npm test` must pass before committing.
 - Node is the same major everywhere, today 26 (LTS, with npm 11): `engines.node` in
   `package.json` sets it for Vercel and for CI (`node-version-file` in
