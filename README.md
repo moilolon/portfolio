@@ -65,7 +65,7 @@
 | 🛠️ | `src/lib/` | Typed adapters over the content, contact rules, the Supabase and Resend clients, reCAPTCHA, the CV layout and its unit tests |
 | 🖼️ | `public/`, `assets/` | The avatar and project images; the scripts that draw the README images |
 | ⏰ | `vercel.json` | The daily cron of the contact messages |
-| ✅ | `.github/` | Checks, labeler and Dependabot |
+| ✅ | `.github/` | Checks, labeler, versions and releases, and Dependabot |
 
 Commands: `npm run dev`, `build`, `lint` and `test` (Node's test runner).
 
