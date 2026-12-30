@@ -58,7 +58,7 @@ type(scope): description
 
 ## This repo
 
-- What a merge into `main` deploys is at the top of `CLAUDE.md`; what the checks run and how they
+- Where `main` is deployed is at the top of `CLAUDE.md`; what the checks run and how they
   cache, in its *Commands*.
 - One branch per feature or fix; keep it short-lived and synced with `main`.
 - The history also has commits of type `feat` and `fix`: write `feature` and `bugfix`.
