@@ -58,8 +58,8 @@ type(scope): description
 
 ## This repo
 
-- Where `main` is deployed is at the top of `CLAUDE.md`; what the checks run and how they
-  cache, in its *Commands*.
+- `CLAUDE.md` says where `main` is deployed (at the top), and what the checks run and how they
+  cache (*Commands*).
 - One branch per feature or fix; keep it short-lived and synced with `main`.
 - The history also has commits of type `feat` and `fix`: write `feature` and `bugfix`.
 - The body of a pull request that changes the UI carries screenshots.
