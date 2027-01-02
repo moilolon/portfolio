@@ -69,15 +69,17 @@
 
 - **The content is data.** The sections read JSON files, with both languages side by side.
 - **The CV follows the content.** Every build generates it again from those files.
-- **Two languages.** Pages live under `/en` and `/es`. On a first visit, the browser's
-  language decides. The moilolon.com sites share your choice.
-- **Light and dark.** The site follows your system and remembers a manual choice, with no
-  flash on load.
+- **Two languages.** Pages live under `/en` and `/es`. A first visit opens in
+  your browser's language. The one you choose in the top bar is kept on every moilolon.com
+  site.
+- **Light and dark.** The site follows your system until you choose a theme. Then it
+  remembers your choice.
 - **The moilolon account.** A button in the top bar signs you in on moilolon.com. Nothing
   on this site needs it.
 - **The contact form.** Invisible checks keep spam out. Supabase saves each message and
   Resend emails it to me.
-- **Hosting.** Vercel publishes `main`, with Analytics and Speed Insights.
+- **Hosting.** Vercel publishes `main`. Its Analytics and Speed Insights measure the
+  visits and how fast the page loads.
 - **Checks.** GitHub Actions runs lint, tests and build on every pull request and on every
   push to `main`.
 
@@ -89,11 +91,11 @@
 |---|---|---|
 | Node.js 26 | `package.json` | The runtime for local work, CI and Vercel |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Browser | The public reCAPTCHA v3 site key |
-| `RECAPTCHA_SECRET_KEY` | Server | Verifies the reCAPTCHA token |
+| `RECAPTCHA_SECRET_KEY` | Server | Checks the reCAPTCHA result of each message |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Server | Where the contact messages are saved |
 | `RESEND_API_KEY` | Server | Sends the notification email |
 | `NOTIFICATION_EMAIL` | Server | The address that receives the notifications |
-| `CRON_SECRET` | Server, Vercel only | Protects the daily scheduled job |
+| `CRON_SECRET` | Server, Vercel only | Protects the daily job of the contact form |
 
 The variables go in `.env.local`, which is not versioned.
 
@@ -105,8 +107,8 @@ You need Node.js 26 and accounts for Supabase, Resend and Google reCAPTCHA.
 
 1. Create the `contact_messages` table with the migrations in `supabase/migrations/` of
    [`moilolon/home`](https://github.com/moilolon/home).
-2. Put the variables listed above in `.env.local`.
-3. Install and start the site, then open `http://localhost:3000`:
+2. Create `.env.local` with the variables of the table above, except `CRON_SECRET`.
+3. Run these commands, then open `http://localhost:3000`:
 
 ```bash
 npm install

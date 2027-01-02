@@ -47,6 +47,7 @@ src/
 │   ├── unknown-file/         # sends a path with a dot that is no file (/zzz.png) to its language, where the 404 is
 │   ├── sitemap.ts, robots.ts # /sitemap.xml (both languages) and /robots.txt
 │   ├── globals.css           # Tailwind import, CSS variables, animations
+│   ├── icon.svg              # the favicon, the same mark on every moilolon.com site
 │   ├── cv/[file]/route.tsx   # GET /cv/curriculum_<locale>.pdf: the CV, prerendered at build time
 │   ├── api/contact/route.ts  # POST: validate → reCAPTCHA → Supabase insert → Resend email
 │   └── api/cron/contact/route.ts  # GET (Vercel Cron, daily): retry unsent notifications
