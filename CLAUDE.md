@@ -30,6 +30,10 @@ This file is the entry point. Read the rules **on demand**, guided by the task a
 - **Google reCAPTCHA v3** (script loaded by `src/lib/recaptcha.ts`, no library) — the token
   (action `contact`) is verified server-side in the API route, checking action and score.
 - **Vercel** hosting, **Vercel Analytics** and **Speed Insights** (mounted in `layout.tsx`).
+- [**@moilolon/auth**](https://github.com/moilolon/auth#readme) (with its peer `@supabase/ssr`) —
+  installed and **not used yet**: the three moilolon.com sites carry it at the same version, and a
+  private page here would take the session from it, as dashboard does. The sign-in in the navigation
+  bar is home's (`<moilolon-account>`).
 
 ## Architecture (quick reference)
 
