@@ -55,36 +55,33 @@
 
 | | Area | What is in it |
 |---|---|---|
-| 🧱 | `src/app/[locale]/` | The page for each language: layout, the composed sections, the 404 and the card of a shared link |
-| 🔌 | `src/app/api/` | `contact` (the form: validation, reCAPTCHA, Supabase, email) and `cron/contact` (the daily retry) |
-| 📄 | `src/app/cv/` | The CV as a PDF per language, prerendered at build time |
-| 🗺️ | `src/app/` | `sitemap.ts`, `robots.ts`, the favicon and the global styles |
-| 🧩 | `src/components/` | The sections, the navbar, the contact form and modal, the UI pieces and the icons |
-| 📝 | `src/content/` | The site's content as JSON, every text in English and Spanish |
-| 🌐 | `src/messages/`, `src/i18n/` | The interface texts and the next-intl setup; `src/proxy.ts` sends a URL without language to `/en` or `/es` |
-| 🛠️ | `src/lib/` | Typed adapters over the content, contact rules, the Supabase and Resend clients, reCAPTCHA, the CV layout and its unit tests |
-| 🖼️ | `public/`, `assets/` | The avatar and project images; the scripts that draw the README images |
-| ⏰ | `vercel.json` | The daily cron of the contact messages |
-| ✅ | `.github/` | Checks, labeler, versions and releases, and Dependabot |
-
-Commands: `npm run dev`, `build`, `lint` and `test` (Node's test runner).
+| 🧱 | Pages | The site in each language, and the image shown when its link is shared |
+| 📝 | Content | The texts about me, my work and my projects, in `src/content/` |
+| 🌐 | Interface | The menu, button and form texts, in `src/messages/` |
+| ✉️ | Contact | The form and the server code that receives it |
+| 📄 | CV | The layout of the PDF |
+| 🔎 | Search engines | Sitemap, robots file and page descriptions |
+| ✅ | Automation | Checks, releases and dependency updates |
 
 ---
 
 ## 🧭 How it works
 
-- **The content is data.** Every section reads JSON files written in both languages side
-  by side, and the CV is generated from the same files on every build.
-- **English and Spanish.** Every page lives under `/en` and `/es`. The choice is kept in a
-  cookie shared with the other moilolon.com sites; without it, the browser's language decides.
-- **Light and dark.** It follows the system and remembers a manual choice, with no flash on load.
-- **The moilolon account.** The button at the right end of the bar, shared with the other
-  moilolon.com sites, signs in on moilolon.com; no page here needs it.
-- **The contact form** is protected by invisible reCAPTCHA v3, a honeypot and a rate
-  limit. Each message is saved in Supabase and notified by email with Resend; the ones
-  that fail are retried daily.
-- **Published on Vercel** from `main`, with Analytics and Speed Insights. GitHub Actions
-  runs lint, tests and build on every pull request and on every push to `main`.
+- **The content is data.** The sections read JSON files, with both languages side by side.
+- **The CV follows the content.** Every build generates it again from those files.
+- **Two languages.** Pages live under `/en` and `/es`. A first visit opens in
+  your browser's language. The one you choose in the top bar is kept on every moilolon.com
+  site.
+- **Light and dark.** The site follows your system until you choose a theme. Then it
+  remembers your choice.
+- **The moilolon account.** A button in the top bar signs you in on moilolon.com. Nothing
+  on this site needs it.
+- **The contact form.** Invisible checks keep spam out. Supabase saves each message and
+  Resend emails it to me.
+- **Hosting.** Vercel publishes `main`. Its Analytics and Speed Insights measure the
+  visits and how fast the page loads.
+- **Checks.** GitHub Actions runs lint, tests and build on every pull request and on every
+  push to `main`.
 
 ---
 
@@ -94,11 +91,11 @@ Commands: `npm run dev`, `build`, `lint` and `test` (Node's test runner).
 |---|---|---|
 | Node.js 26 | `package.json` | The runtime for local work, CI and Vercel |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Browser | The public reCAPTCHA v3 site key |
-| `RECAPTCHA_SECRET_KEY` | Server | Verifies the reCAPTCHA token |
+| `RECAPTCHA_SECRET_KEY` | Server | Checks the reCAPTCHA result of each message |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Server | Where the contact messages are saved |
 | `RESEND_API_KEY` | Server | Sends the notification email |
 | `NOTIFICATION_EMAIL` | Server | The address that receives the notifications |
-| `CRON_SECRET` | Server, Vercel only | Authorises the daily retry cron |
+| `CRON_SECRET` | Server, Vercel only | Protects the daily job of the contact form |
 
 The variables go in `.env.local`, which is not versioned.
 
@@ -106,14 +103,19 @@ The variables go in `.env.local`, which is not versioned.
 
 ## 🚀 Getting started
 
-Node.js 26 and accounts for Supabase, Resend and Google reCAPTCHA. The variables go in
-`.env.local`; [`CLAUDE.md`](CLAUDE.md) lists them. The `contact_messages` table is created by the
-migrations in `supabase/migrations/` of [`moilolon/home`](https://github.com/moilolon/home).
+You need Node.js 26 and accounts for Supabase, Resend and Google reCAPTCHA.
+
+1. Create the `contact_messages` table with the migrations in `supabase/migrations/` of
+   [`moilolon/home`](https://github.com/moilolon/home).
+2. Create `.env.local` with the variables of the table above, except `CRON_SECRET`.
+3. Run these commands, then open `http://localhost:3000`:
 
 ```bash
 npm install
 npm run dev
 ```
+
+To check a change, run `npm run lint`, `npm test` and `npm run build`.
 
 ---
 
